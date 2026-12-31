@@ -59,6 +59,16 @@ local function createVehicle(player: Player): (boolean, string)
   chassis.Position = Catalog.VehicleSpawnPosition + Vector3.new(0, 2, 0)
   chassis.Color = Color3.fromRGB(55, 94, 107); chassis.Material = Enum.Material.Metal
   chassis.Anchored = false; chassis.Parent = model
+  local driveAttachment = Instance.new("Attachment")
+  driveAttachment.Name = "DriveAttachment"; driveAttachment.Parent = chassis
+  local drive = Instance.new("LinearVelocity")
+  drive.Name = "DriveVelocity"; drive.Attachment0 = driveAttachment
+  drive.RelativeTo = Enum.ActuatorRelativeTo.Attachment0
+  drive.MaxForce = 120000; drive.VectorVelocity = Vector3.zero; drive.Parent = chassis
+  local steering = Instance.new("AngularVelocity")
+  steering.Name = "Steering"; steering.Attachment0 = driveAttachment
+  steering.RelativeTo = Enum.ActuatorRelativeTo.World
+  steering.MaxTorque = 90000; steering.AngularVelocity = Vector3.zero; steering.Parent = chassis
   local seat = Instance.new("VehicleSeat")
   seat.Name = "DriverSeat"; seat.Size = Vector3.new(2, 0.8, 2)
   seat.Position = chassis.Position + Vector3.new(0, 1.1, 0)
@@ -81,6 +91,7 @@ local function createVehicle(player: Player): (boolean, string)
   local bodyWeld = Instance.new("WeldConstraint"); bodyWeld.Part0 = chassis; bodyWeld.Part1 = body; bodyWeld.Parent = chassis
   model.PrimaryPart = chassis
   model.Parent = workspace:FindFirstChild("OUTLAND_World") or workspace
+  chassis:SetNetworkOwner(nil)
   model:PivotTo(CFrame.new(Catalog.VehicleSpawnPosition + Vector3.new(0, 2, 0)))
   activeVehicles[player.UserId] = model
   seat:GetPropertyChangedSignal("Occupant"):Connect(function()
@@ -186,12 +197,22 @@ function VehicleService.Initialize()
     for userId, model in activeVehicles do
       if not model.Parent then activeVehicles[userId] = nil; continue end
       local seat = model:FindFirstChild("DriverSeat")
-      if seat and seat:IsA("VehicleSeat") and math.abs(seat.ThrottleFloat) > 0.05 then
+      if seat and seat:IsA("VehicleSeat") then
+        local chassis = model.PrimaryPart
+        local drive = chassis and chassis:FindFirstChild("DriveVelocity")
+        local steering = chassis and chassis:FindFirstChild("Steering")
+        if drive and drive:IsA("LinearVelocity") and steering and steering:IsA("AngularVelocity") then
+          local speed = chassis.AssemblyLinearVelocity.Magnitude
+          drive.VectorVelocity = Vector3.new(0, 0, -seat.ThrottleFloat * 42)
+          steering.AngularVelocity = Vector3.new(0, -seat.SteerFloat * math.min(speed / 12, 2.2), 0)
+        end
+        if math.abs(seat.ThrottleFloat) > 0.05 then
         local current = fuel[userId] or 0
         if current > 0 then
           current = math.max(0, current - dt * math.abs(seat.ThrottleFloat) * 0.08)
           fuel[userId] = current; model:SetAttribute("Fuel", math.floor(current))
         else seat.ThrottleFloat = 0 end
+        end
       end
     end
   end)
