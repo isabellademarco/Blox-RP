@@ -84,7 +84,6 @@ local function createVehicle(player: Player, requestedVehicleId: string?, rental
   steering.Attachment0 = driveAttachment
   steering.RelativeTo = Enum.ActuatorRelativeTo.World
   steering.MaxTorque = 1000000
-  steering.MaxAngularVelocity = 2.5
   steering.AngularVelocity = Vector3.zero
   steering.Parent = chassis
   local seat = Instance.new("VehicleSeat")
