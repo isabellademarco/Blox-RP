@@ -321,9 +321,9 @@ local function buildTreesAndProps(parent: Instance)
   local treePositions = {
     Vector3.new(-145, 0, -55), Vector3.new(-145, 0, 55),
     Vector3.new(145, 0, -55), Vector3.new(145, 0, 55),
-    Vector3.new(-145, 0, 225), Vector3.new(145, 0, 225),
+    Vector3.new(-165, 0, 185), Vector3.new(165, 0, 185),
     Vector3.new(35, 0, 125), Vector3.new(110, 0, 125),
-    Vector3.new(35, 0, 18), Vector3.new(110, 0, 18),
+    Vector3.new(35, 0, 125), Vector3.new(110, 0, 125),
     Vector3.new(-35, 0, 110), Vector3.new(175, 0, 110),
   }
   for index, position in treePositions do
