@@ -23,12 +23,12 @@ local DEFINITIONS: { NPCDefinition } = {
   { name="Mariana Costa", role="Moradora", shirtColor=Color3.fromRGB(150,76,63), skinColor=Color3.fromRGB(235,190,151), home=Vector3.new(-150,0,285), work=Vector3.new(-145,0,-150), leisure=Vector3.new(45,0,45), dialogue="Gosto de caminhar pela praça no fim da tarde." },
   { name="João Pedro", role="Comerciante", shirtColor=Color3.fromRGB(58,103,83), skinColor=Color3.fromRGB(180,125,86), home=Vector3.new(-145,0,-155), work=Vector3.new(-145,0,-150), leisure=Vector3.new(-25,0,-25), dialogue="O mercado está aberto. Precisa de mantimentos?" },
   { name="Rafael Santos", role="Mecânico", shirtColor=Color3.fromRGB(64,85,119), skinColor=Color3.fromRGB(210,165,122), home=Vector3.new(245,0,285), work=Vector3.new(245,0,-145), leisure=Vector3.new(45,0,45), dialogue="Se o carro fizer barulho, pode trazer aqui na oficina." },
-  { name="Camila Oliveira", role="Enfermeira", shirtColor=Color3.fromRGB(224,224,213), skinColor=Color3.fromRGB(130,83,57), home=Vector3.new(145,0,210), work=Vector3.new(90,0,-150), leisure=Vector3.new(25,0,25), dialogue="O hospital está atendendo. Cuide bem da sua saúde." },
+  { name="Camila Oliveira", role="Enfermeira", shirtColor=Color3.fromRGB(224,224,213), skinColor=Color3.fromRGB(130,83,57), home=Vector3.new(150,0,285), work=Vector3.new(90,0,-150), leisure=Vector3.new(25,0,25), dialogue="O hospital está atendendo. Cuide bem da sua saúde." },
   { name="Lucas Almeida", role="Entregador", shirtColor=Color3.fromRGB(190,139,61), skinColor=Color3.fromRGB(230,190,150), home=Vector3.new(-245,0,285), work=Vector3.new(-245,0,-150), leisure=Vector3.new(45,0,45), dialogue="As entregas não podem parar." },
   { name="Beatriz Souza", role="Estudante", shirtColor=Color3.fromRGB(105,82,137), skinColor=Color3.fromRGB(196,143,103), home=Vector3.new(150,0,285), work=Vector3.new(90,0,-315), leisure=Vector3.new(45,0,45), dialogue="Estou indo para o terminal. O ônibus já deve chegar." },
   { name="Carlos Mendes", role="Servidor público", shirtColor=Color3.fromRGB(74,91,99), skinColor=Color3.fromRGB(112,75,50), home=Vector3.new(-150,0,285), work=Vector3.new(-145,0,-315), leisure=Vector3.new(25,0,25), dialogue="A prefeitura recebe solicitações dos moradores." },
   { name="Ana Clara", role="Moradora", shirtColor=Color3.fromRGB(176,103,128), skinColor=Color3.fromRGB(244,207,176), home=Vector3.new(150,0,285), work=Vector3.new(150,0,285), leisure=Vector3.new(45,0,45), dialogue="Você já conheceu os estabelecimentos do centro?" },
-  { name="Pedro Henrique", role="Policial", shirtColor=Color3.fromRGB(43,67,92), skinColor=Color3.fromRGB(188,137,101), home=Vector3.new(-245,0,215), work=Vector3.new(-245,0,-150), leisure=Vector3.new(-25,0,-25), dialogue="Estamos patrulhando o bairro. Está tudo tranquilo?" },
+  { name="Pedro Henrique", role="Policial", shirtColor=Color3.fromRGB(43,67,92), skinColor=Color3.fromRGB(188,137,101), home=Vector3.new(-245,0,285), work=Vector3.new(-245,0,-150), leisure=Vector3.new(-25,0,-25), dialogue="Estamos patrulhando o bairro. Está tudo tranquilo?" },
   { name="Fernanda Lima", role="Atendente", shirtColor=Color3.fromRGB(181,120,71), skinColor=Color3.fromRGB(229,185,145), home=Vector3.new(150,0,285), work=Vector3.new(90,0,290), leisure=Vector3.new(45,0,45), dialogue="Temos mesas disponíveis no restaurante." },
   { name="André Ribeiro", role="Motorista", shirtColor=Color3.fromRGB(61,83,91), skinColor=Color3.fromRGB(139,91,61), home=Vector3.new(245,0,285), work=Vector3.new(90,0,-315), leisure=Vector3.new(25,0,25), dialogue="O trânsito está movimentado hoje." },
   { name="Sofia Martins", role="Professora", shirtColor=Color3.fromRGB(112,85,139), skinColor=Color3.fromRGB(245,207,177), home=Vector3.new(-150,0,285), work=Vector3.new(90,0,-315), leisure=Vector3.new(45,0,45), dialogue="Aprender e estudar abre caminhos." },
@@ -169,6 +169,32 @@ local function addNameplate(model: Model, head: BasePart, definition: NPCDefinit
   end)
 end
 
+local function animate(humanoid: Humanoid)
+  local animator=humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+  animator.Parent=humanoid
+  local idle=Instance.new("Animation")
+  idle.AnimationId="rbxassetid://180435571"
+  local walk=Instance.new("Animation")
+  walk.AnimationId="rbxassetid://180426354"
+  local idleTrack: AnimationTrack?
+  local walkTrack: AnimationTrack?
+  pcall(function()
+    idleTrack=animator:LoadAnimation(idle)
+    walkTrack=animator:LoadAnimation(walk)
+    if idleTrack then idleTrack.Looped=true; idleTrack.Priority=Enum.AnimationPriority.Idle; idleTrack:Play(0.2) end
+    if walkTrack then walkTrack.Looped=true; walkTrack.Priority=Enum.AnimationPriority.Movement end
+  end)
+  humanoid.Running:Connect(function(speed)
+    if speed>0.7 then
+      if idleTrack and idleTrack.IsPlaying then idleTrack:Stop(0.2) end
+      if walkTrack and not walkTrack.IsPlaying then walkTrack:Play(0.2) end
+    else
+      if walkTrack and walkTrack.IsPlaying then walkTrack:Stop(0.2) end
+      if idleTrack and not idleTrack.IsPlaying then idleTrack:Play(0.2) end
+    end
+  end)
+end
+
 local function walkTo(model: Model, humanoid: Humanoid, destination: Vector3): boolean
   local root = model:FindFirstChild("HumanoidRootPart")
   if not root or not root:IsA("BasePart") then return false end
@@ -245,6 +271,7 @@ local function createNPC(parent: Instance, definition: NPCDefinition, index: num
   model:PivotTo(CFrame.new(spawnPosition))
   pcall(function() root:SetNetworkOwner(nil) end)
   addNameplate(model,head,definition)
+  animate(humanoid)
   task.spawn(routine,model,humanoid,definition,index)
 end
 
@@ -254,6 +281,7 @@ function NPCService.Initialize()
   local world = Workspace:WaitForChild("OUTLAND_World",90)
   if not world then
     warn("[OUTLAND][NPC][FATAL] OUTLAND_World não apareceu após 90 segundos.")
+    started=false
     return
   end
   local folder = world:FindFirstChild("05 - Cidadãos e NPCs") or Instance.new("Folder")
