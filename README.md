@@ -60,6 +60,7 @@ A primeira região é gerada no servidor a partir de módulos Luau, sem depender
 - Um galpão com sinais visuais de deterioração e vegetação invasora.
 - Atmosfera, neblina leve, sombras e ciclo gradual de dia/noite.
 - Construção agrupada em `Workspace.OUTLAND_World`, com pastas separadas para vias, edifícios e pontos de interesse.
+- `Workspace.StreamingEnabled` habilitado no projeto Rojo para preparar o carregamento progressivo do mundo.
 
 Os edifícios atuais são blocos procedurais de prototipagem e estabelecem escala, circulação e localização dos serviços. Não representam ainda modelos arquitetônicos finais, interiores navegáveis, sistemas de atendimento ou estabelecimentos interativos.
 
