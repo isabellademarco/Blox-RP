@@ -81,6 +81,11 @@ function Controller.Initialize()
         local successOp, msg = remote:InvokeServer("sell", { itemId = item.id, amount = n }); status.Text = msg; refresh()
       end)
     end
+    add("— MOVIMENTAÇÕES RECENTES —", function() end)
+    for _, entry in data.transactions do
+      local stamp = os.date("%d/%m %H:%M", entry.at)
+      add(stamp .. "  •  " .. entry.kind .. "  •  " .. entry.detail .. (entry.amount > 0 and ("  •  " .. money(entry.amount)) or ""), function() end)
+    end
     add("— QUADRO DE PROFISSÕES —", function() end)
     for _, job in data.jobs do
       add(job.name .. "  •  " .. job.description .. (job.reward > 0 and ("  •  tarefa R$ " .. job.reward) or ""), function()
