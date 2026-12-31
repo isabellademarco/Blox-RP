@@ -22,6 +22,7 @@ Jogo multiplayer de mundo aberto para Roblox, ambientado na cidade fictícia bra
     │       ├── CameraController.lua
     │       ├── CharacterCreationController.lua
     │       ├── EconomyController.lua
+    │       ├── InstitutionController.lua
     │       ├── MovementController.lua
     │       └── VehicleController.lua
     ├── server
@@ -30,7 +31,9 @@ Jogo multiplayer de mundo aberto para Roblox, ambientado na cidade fictícia bra
     │   │   ├── CharacterService.lua
     │   │   ├── EconomyService.lua
     │   │   ├── EnvironmentService.lua
+    │   │   ├── MedicalService.lua
     │   │   ├── PlayerDataService.lua
+    │   │   ├── PoliceJusticeService.lua
     │   │   ├── SpawnService.lua
     │   │   └── VehicleService.lua
     │   └── World
@@ -98,7 +101,7 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 2. Construir a primeira região explorável de Nova Esperança em módulos de cenário.
 3. Expandir personalização visual com assets de roupas/acessórios e permitir edição segura.
 4. Evoluir economia com transferências, uso de itens, estoque por estabelecimento e tarefas profissionais completas.
-5. Implementar veículos, propriedades e sistemas institucionais.
+5. Expandir os sistemas institucionais, multiplayer e atividades de emergência.
 
 ## Fase 3 — criação e identidade de personagem
 
@@ -138,3 +141,50 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 - Interface de garagem e patrimônio acessível pelo botão ou tecla G.
 
 **Limitações da Fase 5:** o veículo inicial é um protótipo físico procedural e ainda precisa de ajuste de dirigibilidade e colisões no Roblox Studio. Não há ainda venda de veículos/imóveis, aluguel, chaves compartilhadas, trancamento, danos, marchas, motocicletas/caminhões, interiores ou armazenamento dentro de propriedades. A compra de imóveis registra a titularidade, mas ainda não concede controle de portas nem instancia interiores privados. O ponto de retirada é uma garagem municipal compartilhada; ainda não há garagens individuais.
+
+## Fase 6 — instituições (primeira entrega)
+
+### Polícia e justiça
+
+- Carreiras institucionais protegidas contra autoatribuição pelo quadro civil de profissões.
+- Nomeação institucional executada no servidor, com lista explícita de UserIds autorizados em `OutlandConfig.InstitutionAdminUserIds`.
+- Patentes policiais iniciais: Soldado, Cabo, Sargento, Tenente, Capitão e Comandante.
+- Identificação funcional gerada no servidor no formato `NE-<UserId>`.
+- Consulta de jogadores próximos e dados de atuação restrita às funções institucionais autorizadas.
+- Aplicação de multas de R$ 10 a R$ 1.500, com débito em dinheiro/conta, motivo obrigatório, validação de proximidade e persistência.
+- Prisões com duração de 30 a 300 segundos, registro no histórico, área de custódia e restrição de saída controlada pelo servidor.
+- Fiança de R$ 350, paga na unidade de custódia, com liberação após salvamento.
+- Histórico jurídico individual limitado aos 30 registros mais recentes.
+- Comunicados institucionais enviados pelo servidor aos clientes conectados.
+
+### Hospital e atendimento médico
+
+- Monitoramento server-side da vida do Humanoid.
+- Estado de desmaio quando a vida chega ao limite configurado, com restrição de movimento.
+- Atendimento e reanimação por profissionais nomeados como Médico ou Bombeiro, com validação de distância.
+- Recuperação hospitalar na recepção do Hospital Municipal.
+- Estado de ferimento e histórico médico persistidos no perfil, limitados aos 30 registros mais recentes.
+- Jogadores que reconectam em estado de desmaio são encaminhados ao hospital para recuperação.
+
+### Bombeiros e serviços públicos
+
+- Carreira de Bombeiro com permissão institucional para atendimento e reanimação.
+- Canal de solicitação municipal aberto aos cidadãos.
+- Equipe de Serviços Públicos e Administração Pública pode consultar e resolver solicitações dentro do alcance do local registrado.
+
+**Configuração obrigatória antes de usar cargos institucionais:** a lista `InstitutionAdminUserIds` em `src/shared/OutlandConfig.lua` começa vazia por segurança. Um administrador precisa inserir manualmente UserIds confiáveis para habilitar nomeações. Não há administrador padrão nem promoção automática.
+
+**Limitações da Fase 6:** o sistema jurídico é uma primeira camada RP, sem tribunal, promotores, advogados, processos completos ou revisão judicial. Os registros de solicitações municipais são mantidos apenas na memória do servidor e desaparecem quando a instância fecha. Ainda não existem transporte de pacientes, ambulâncias, combate a incêndios, equipamentos de bombeiro, viaturas policiais, segurança privada, escala/turnos ou progressão automática de patentes. A detenção é temporizada e aplicada pelo servidor, mas a cela ainda é uma área simples do mapa. O atendimento hospitalar não cobra taxas. A vida e o desmaio precisam de testes reais com diferentes armas/fontes de dano e respawn.
+
+## Estado de validação da Fase 6
+
+| Verificação | Estado |
+|---|---|
+| Módulos institucionais criados e publicados | Implementado |
+| Integração dos serviços no bootstrap | Implementado |
+| Interface institucional | Implementado |
+| Validação de permissões no servidor | Implementado no código; requer teste |
+| Persistência de registros legais e médicos | Implementado no código; requer teste DataStore |
+| Build Rojo | Não confirmado |
+| Execução no Roblox Studio | Pendente |
+| Teste multiplayer | Pendente |
