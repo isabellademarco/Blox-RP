@@ -103,7 +103,7 @@ local function createVehicle(player: Player, requestedVehicleId: string?, rental
   for _, offset in { Vector3.new(-3.2, -0.2, -3.5), Vector3.new(3.2, -0.2, -3.5), Vector3.new(-3.2, -0.2, 3.5), Vector3.new(3.2, -0.2, 3.5) } do
     local wheel = Instance.new("Part")
     wheel.Name = "Roda"; wheel.Shape = Enum.PartType.Cylinder; wheel.Size = Vector3.new(1.2, 1.3, 1.3)
-    wheel.CFrame = CFrame.new(chassis.Position + offset) * CFrame.Angles(0, 0, math.rad(90))
+    wheel.CFrame = CFrame.new(chassis.Position + offset)
     wheel.Color = Color3.fromRGB(25, 27, 28); wheel.Material = Enum.Material.Rubber
     wheel.CanCollide = false; wheel.Anchored = false; wheel.Parent = model
     local wheelWeld = Instance.new("WeldConstraint"); wheelWeld.Part0 = chassis; wheelWeld.Part1 = wheel; wheelWeld.Parent = chassis
