@@ -267,7 +267,10 @@ local function createNPC(parent: Instance, definition: NPCDefinition, index: num
   humanoid.JumpPower = 35
   humanoid.MaxHealth = 100
   humanoid.Health = 100
-  local spawnPosition = definition.leisure + Vector3.new((index%4)*3,3,math.floor(index/4)*3)
+  -- Os cidadãos já aparecem perto do jogador; depois seguem a rotina por caminhos.
+  local column = (index - 1) % 5
+  local row = math.floor((index - 1) / 5)
+  local spawnPosition = Vector3.new(-34 + column * 15, 3, 28 + row * 13)
   model:PivotTo(CFrame.new(spawnPosition))
   pcall(function() root:SetNetworkOwner(nil) end)
   addNameplate(model,head,definition)
@@ -290,10 +293,15 @@ function NPCService.Initialize()
   local created = 0
   for index,definition in DEFINITIONS do
     local ok,err = pcall(createNPC,folder,definition,index)
-    if ok then created += 1 else warn("[OUTLAND][NPC] Falha ao criar " .. definition.name .. ": " .. tostring(err)) end
-    task.wait(0.5)
+    if ok then
+      local model = folder:FindFirstChild("NPC - " .. definition.name)
+      if model then created += 1 end
+    else
+      warn("[OUTLAND][NPC] Falha ao criar " .. definition.name .. ": " .. tostring(err))
+    end
+    task.wait(0.25)
   end
-  print(string.format("[OUTLAND][NPC] %d de %d cidadãos criados e com rotina ativa.",created,#DEFINITIONS))
+  print(string.format("[OUTLAND][NPC] %d de %d pedestres efetivamente inseridos no Workspace.",created,#DEFINITIONS))
 end
 
 return NPCService
