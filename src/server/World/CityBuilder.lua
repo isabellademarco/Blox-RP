@@ -305,7 +305,6 @@ local function addBuildingFinish(model: Model, definition: any)
         local x=column*(halfX-13)
         local glass=detail("Janela de pavimento",Vector3.new(7,6,0.22),Vector3.new(x,y,-halfZ-1.28),Color3.fromRGB(94,143,158),Enum.Material.Glass,0.28)
         detail("Moldura da janela",Vector3.new(7.9,6.9,0.3),Vector3.new(x,y,-halfZ-1.48),accent,Enum.Material.Metal)
-        glass.ZIndex=1
         detail("Peitoril de janela",Vector3.new(8.5,0.5,0.7),Vector3.new(x,y-3.25,-halfZ-1.5),trimColor,Enum.Material.Concrete)
       end
       detail("Faixa entre pavimentos",Vector3.new(size.X+1,0.55,0.8),Vector3.new(0,floorIndex*floorHeight,-halfZ-1.35),accent,Enum.Material.Concrete)
