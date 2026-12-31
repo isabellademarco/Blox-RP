@@ -84,7 +84,7 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 
 1. Validar e corrigir a fundação no Roblox Studio.
 2. Construir a primeira região explorável de Nova Esperança em módulos de cenário.
-3. Expandir personalização visual com assets de roupas/acessórios e permitir edição segura.
+3. Expandir personalização visual com assets de roupas/acessórios e permitir edição segura.\n4. Evoluir economia com transferências, uso de itens, estoque por estabelecimento e tarefas profissionais completas.
 4. Adicionar economia transacional, empregos, veículos, propriedades e instituições com autoridade no servidor.
 
 ## Fase 3 — criação e identidade de personagem
@@ -97,3 +97,17 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 - O servidor mantém a autoridade sobre a criação e a persistência.
 
 **Limitações atuais:** os três estilos de roupa são registrados como preferência, mas ainda não aplicam roupas 3D (Shirt/Pants) porque o projeto não possui IDs de assets de vestuário aprovados. Cabelo, rosto, acessórios, edição posterior e múltiplos slots de personagem ainda não estão implementados. O identificador é único por conta/personagem nesta versão, mas a colisão aleatória ainda deve ser substituída por alocação robusta antes de produção. A interface e o fluxo precisam de teste no Roblox Studio, inclusive com DataStore habilitado.
+
+## Fase 4 — economia, inventário e profissões
+
+- Carteira em espécie e conta bancária persistentes, com depósito e saque.
+- Catálogo de suprimentos com preço de compra, preço de venda, categoria, peso e limite de pilha.
+- Inventário com capacidade total de 30 kg e validação de quantidade/peso no servidor.
+- Loja inicial com água mineral, alimento enlatado, atadura, sucata e kit de ferramentas.
+- Registro das últimas 30 movimentações financeiras no perfil.
+- Quadro de profissões com opções iniciais: entregador, mecânico, serviços públicos e comerciante.
+- Cada profissão possui um ponto físico de atividade na cidade; a recompensa exige interação por ProximityPrompt, vínculo profissional correto e intervalo de espera controlado pelo servidor.
+- Recompensas de atividade concedem dinheiro e experiência; o cliente não informa nem escolhe o valor da recompensa.
+- Interface acessível pelo botão Economia ou tecla B, com carteira, banco, loja, inventário e profissões.
+
+**Limitações da Fase 4:** o comércio é uma loja central de protótipo, ainda sem balcões/estoque por estabelecimento. Transferências entre jogadores, taxas, histórico paginado, armazenamento em depósitos, uso/consumo de itens e progressão de carreira ainda não foram implementados. Os empregos possuem atividades iniciais baseadas em pontos de interação, não rotas completas de entrega, reparos ou serviços. Os pontos de tarefa e o fluxo de remuneração precisam de testes em servidor multiplayer real.
