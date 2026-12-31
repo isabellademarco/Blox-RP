@@ -2,10 +2,18 @@
 
 local Players = game:GetService("Players")
 local Services = script.Parent:WaitForChild("Services")
+local World = script.Parent:WaitForChild("World")
+
 local PlayerDataService = require(Services:WaitForChild("PlayerDataService"))
 local SpawnService = require(Services:WaitForChild("SpawnService"))
+local EnvironmentService = require(Services:WaitForChild("EnvironmentService"))
+local CityBuilder = require(World:WaitForChild("CityBuilder"))
 
 Players.CharacterAutoLoads = false
+
+-- World systems are initialized before any player is allowed to spawn.
+EnvironmentService.Initialize()
+CityBuilder.Build()
 SpawnService.Initialize()
 
 local function onPlayerAdded(player: Player)
