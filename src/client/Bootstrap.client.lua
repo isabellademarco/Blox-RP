@@ -1,10 +1,15 @@
 --!strict
 
 local Players = game:GetService("Players")
-local player = Players.LocalPlayer\nlocal Controllers = script.Parent:WaitForChild("Controllers")
+local player = Players.LocalPlayer
+local Controllers = script.Parent:WaitForChild("Controllers")
 local CameraController = require(Controllers:WaitForChild("CameraController"))
-local MovementController = require(Controllers:WaitForChild("MovementController"))\nlocal CharacterCreationController = require(Controllers:WaitForChild("CharacterCreationController"))
+local MovementController = require(Controllers:WaitForChild("MovementController"))
+local CharacterCreationController = require(Controllers:WaitForChild("CharacterCreationController"))
 
 CameraController.Initialize()
-MovementController.Initialize()\nif player:GetAttribute("CharacterId") == nil then\n  CharacterCreationController.Initialize()\nend
+MovementController.Initialize()
+if player:GetAttribute("CharacterId") == nil then
+  CharacterCreationController.Initialize()
+end
 print("[OUTLAND] Cliente inicializado para", Players.LocalPlayer.Name)
