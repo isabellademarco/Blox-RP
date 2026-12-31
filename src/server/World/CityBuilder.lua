@@ -312,6 +312,92 @@ local function buildPark(parent: Instance)
   label.Parent = gui
 end
 
+
+local function buildTreesAndProps(parent: Instance)
+  local folder = Instance.new("Folder")
+  folder.Name = "06 - Vegetação e detalhes urbanos"
+  folder.Parent = parent
+
+  local treePositions = {
+    Vector3.new(-145, 0, -55), Vector3.new(-145, 0, 55),
+    Vector3.new(145, 0, -55), Vector3.new(145, 0, 55),
+    Vector3.new(-145, 0, 225), Vector3.new(145, 0, 225),
+    Vector3.new(35, 0, 125), Vector3.new(110, 0, 125),
+    Vector3.new(35, 0, 18), Vector3.new(110, 0, 18),
+    Vector3.new(-35, 0, 110), Vector3.new(175, 0, 110),
+  }
+  for index, position in treePositions do
+    local trunk = makePart(folder, "Tronco de árvore", Vector3.new(2, 9, 2), position + Vector3.new(0, 4.5, 0), Color3.fromRGB(92, 68, 48), Enum.Material.Wood)
+    trunk.Shape = Enum.PartType.Cylinder
+    local crown = makePart(folder, "Copa de árvore", Vector3.new(11, 12, 11), position + Vector3.new(0, 11, 0), index % 2 == 0 and Color3.fromRGB(62, 103, 66) or Color3.fromRGB(75, 113, 70), Enum.Material.Grass)
+    crown.Shape = Enum.PartType.Ball
+    crown.CanCollide = false
+  end
+
+  for _, position in {
+    Vector3.new(35, 0, 35), Vector3.new(109, 0, 35),
+    Vector3.new(35, 0, 109), Vector3.new(109, 0, 109),
+    Vector3.new(-35, 0, 28), Vector3.new(35, 0, -35),
+  } do
+    local bin = makePart(folder, "Lixeira pública", Vector3.new(2.2, 3.5, 2.2), position + Vector3.new(0, 1.75, 0), Color3.fromRGB(61, 91, 79), Enum.Material.Metal)
+    local lid = makePart(folder, "Tampa da lixeira", Vector3.new(2.5, 0.35, 2.5), bin.Position + Vector3.new(0, 1.9, 0), Color3.fromRGB(38, 55, 48), Enum.Material.Metal)
+  end
+
+  -- Abrigo de ônibus junto ao terminal, com banco e identificação.
+  local shelter = Instance.new("Model")
+  shelter.Name = "Abrigo de ônibus - Terminal"
+  shelter.Parent = folder
+  local shelterPosition = Vector3.new(160, 0, -275)
+  makePart(shelter, "Piso do abrigo", Vector3.new(34, 0.6, 12), shelterPosition + Vector3.new(0, 0.3, 0), COLORS.Sidewalk, Enum.Material.Concrete)
+  makePart(shelter, "Cobertura do abrigo", Vector3.new(36, 0.8, 14), shelterPosition + Vector3.new(0, 9, 0), COLORS.Metal, Enum.Material.Metal)
+  for _, x in {-16, 16} do
+    makePart(shelter, "Pilar do abrigo", Vector3.new(0.6, 9, 0.6), shelterPosition + Vector3.new(x, 4.5, 0), COLORS.Metal, Enum.Material.Metal)
+  end
+  makePart(shelter, "Banco do terminal", Vector3.new(18, 1.2, 2.5), shelterPosition + Vector3.new(0, 2, 3.5), Color3.fromRGB(104, 80, 57), Enum.Material.Wood)
+  local timetable = makePart(shelter, "Painel de horários", Vector3.new(5, 6, 0.5), shelterPosition + Vector3.new(-12, 4, -5), Color3.fromRGB(40, 62, 68), Enum.Material.Metal)
+  local surface = Instance.new("SurfaceGui")
+  surface.Face = Enum.NormalId.Front
+  surface.Parent = timetable
+  local label = Instance.new("TextLabel")
+  label.Size = UDim2.fromScale(1, 1)
+  label.BackgroundTransparency = 1
+  label.Text = "LINHAS\nCENTRO\nHOSPITAL\nMERCADO"
+  label.TextColor3 = Color3.fromRGB(239, 236, 220)
+  label.TextScaled = true
+  label.Font = Enum.Font.GothamBold
+  label.Parent = surface
+
+  -- Veículos estacionados dão escala e vida às ruas; os veículos dirigíveis são fornecidos pela garagem.
+  local function parkedCar(name: string, position: Vector3, color: Color3)
+    local car = Instance.new("Model")
+    car.Name = name
+    car.Parent = folder
+    local function part(partName: string, size: Vector3, offset: Vector3, partColor: Color3, material: Enum.Material, transparency: number?)
+      local item = makePart(car, partName, size, position + offset, partColor, material, transparency)
+      return item
+    end
+    part("Chassi", Vector3.new(6.5, 1.2, 11), Vector3.new(0, 1.2, 0), Color3.fromRGB(35, 39, 40), Enum.Material.Metal)
+    part("Carroceria", Vector3.new(6.2, 1.1, 8.5), Vector3.new(0, 2, 0), color, Enum.Material.Metal)
+    part("Teto", Vector3.new(5.4, 0.7, 4.7), Vector3.new(0, 3.4, 0.1), color, Enum.Material.Metal)
+    part("Para-brisa", Vector3.new(5.1, 1.5, 0.2), Vector3.new(0, 3, -2.25), COLORS.Glass, Enum.Material.Glass, 0.35)
+    part("Vidro traseiro", Vector3.new(5.1, 1.4, 0.2), Vector3.new(0, 3, 2.35), COLORS.Glass, Enum.Material.Glass, 0.35)
+    for _, side in {-1, 1} do
+      part("Vidro lateral", Vector3.new(0.2, 1.25, 4.1), Vector3.new(side * 2.8, 3, 0.1), COLORS.Glass, Enum.Material.Glass, 0.4)
+      for _, z in {-3.6, 3.6} do
+        local wheel = part("Pneu", Vector3.new(1.4, 1.4, 1.4), Vector3.new(side * 3.1, 0.9, z), Color3.fromRGB(24, 26, 27), Enum.Material.Rubber)
+        wheel.Shape = Enum.PartType.Cylinder
+        wheel.CFrame = CFrame.new(wheel.Position) * CFrame.Angles(0, 0, math.rad(90))
+      end
+      part("Farol", Vector3.new(1.1, 0.5, 0.2), Vector3.new(side * 2.2, 1.9, -5.45), Color3.fromRGB(255, 239, 190), Enum.Material.Neon)
+      part("Lanterna", Vector3.new(1.1, 0.5, 0.2), Vector3.new(side * 2.2, 1.9, 5.45), Color3.fromRGB(190, 45, 40), Enum.Material.Neon)
+    end
+  end
+  parkedCar("Veículo estacionado - Sedan azul", Vector3.new(-220, 0, 29), Color3.fromRGB(54, 92, 119))
+  parkedCar("Veículo estacionado - Hatch vermelho", Vector3.new(-65, 0, 29), Color3.fromRGB(147, 63, 53))
+  parkedCar("Veículo estacionado - Sedan cinza", Vector3.new(70, 0, -29), Color3.fromRGB(119, 121, 116))
+  parkedCar("Veículo estacionado - Utilitário verde", Vector3.new(220, 0, -29), Color3.fromRGB(72, 97, 75))
+end
+
 function CityBuilder.Build(): Model
   local existing = Workspace:FindFirstChild(WORLD_NAME)
   if existing then existing:Destroy() end
@@ -340,6 +426,7 @@ function CityBuilder.Build(): Model
   landmarks.Parent = world
   buildPark(landmarks)
   buildStreetFurniture(world)
+  buildTreesAndProps(world)
 
   print(string.format("[OUTLAND][WORLD] Região inicial construída: %d edificações.", #Layout))
   return world
