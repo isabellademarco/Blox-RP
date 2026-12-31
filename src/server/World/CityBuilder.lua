@@ -347,7 +347,7 @@ local function addBuildingFinish(model: Model, definition: any)
   elseif definition.kind == "POLÍCIA" then
     detail("Torre de comunicação",Vector3.new(1,15,1),Vector3.new(halfX-8,size.Y+7,halfZ-8),trimColor,Enum.Material.Metal)
     detail("Antena transversal",Vector3.new(8,0.45,0.45),Vector3.new(halfX-8,size.Y+13,halfZ-8),accent,Enum.Material.Metal)
-  elseif definition.kind == "PREFEITARIA" then
+  elseif definition.kind == "PREFEITURA" then
     detail("Frontão superior da prefeitura",Vector3.new(math.min(size.X-8,48),4,2),Vector3.new(0,size.Y+2,-halfZ-1.5),accent,Enum.Material.Concrete)
   elseif definition.kind == "MORADIA" then
     for floorIndex=1,floors do
