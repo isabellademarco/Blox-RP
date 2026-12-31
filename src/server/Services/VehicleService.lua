@@ -78,7 +78,7 @@ local function createVehicle(player: Player): (boolean, string)
   steering.MaxTorque = 90000; steering.AngularVelocity = Vector3.zero; steering.Parent = chassis
   local seat = Instance.new("VehicleSeat")
   seat.Name = "DriverSeat"; seat.Size = Vector3.new(2, 0.8, 2)
-  seat.Position = chassis.Position + Vector3.new(0, 1.1, 0)
+  seat.Position = chassis.Position + Vector3.new(0, 2.15, 0)
   seat.MaxSpeed = def.maxSpeed; seat.Torque = 9000; seat.TurnSpeed = 2
   seat.Anchored = false; seat.Parent = model
   local weld = Instance.new("WeldConstraint"); weld.Part0 = chassis; weld.Part1 = seat; weld.Parent = chassis
@@ -90,12 +90,49 @@ local function createVehicle(player: Player): (boolean, string)
     wheel.CanCollide = false; wheel.Anchored = false; wheel.Parent = model
     local wheelWeld = Instance.new("WeldConstraint"); wheelWeld.Part0 = chassis; wheelWeld.Part1 = wheel; wheelWeld.Parent = chassis
   end
-  local body = Instance.new("Part")
-  body.Name = "Carroceria"; body.Size = Vector3.new(6.4, 2.1, 6)
-  body.Position = chassis.Position + Vector3.new(0, 1.6, 0)
-  body.Color = chassis.Color; body.Material = Enum.Material.Metal
-  body.Anchored = false; body.Parent = model
-  local bodyWeld = Instance.new("WeldConstraint"); bodyWeld.Part0 = chassis; bodyWeld.Part1 = body; bodyWeld.Parent = chassis
+  local function addDetail(name: string, size: Vector3, offset: Vector3, color: Color3, material: Enum.Material, transparency: number?)
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Size = size
+    part.CFrame = chassis.CFrame * CFrame.new(offset)
+    part.Color = color
+    part.Material = material
+    part.Transparency = transparency or 0
+    part.Anchored = false
+    part.CanCollide = false
+    part.Massless = true
+    part.Parent = model
+    local constraint = Instance.new("WeldConstraint")
+    constraint.Part0 = chassis
+    constraint.Part1 = part
+    constraint.Parent = chassis
+    return part
+  end
+
+  -- Carroceria segmentada para dar silhueta de automóvel, cabine e vidros.
+  addDetail("Base da carroceria", Vector3.new(6.5, 1.05, 9.6), Vector3.new(0, 0.72, 0), chassis.Color, Enum.Material.Metal)
+  addDetail("Capô", Vector3.new(6.2, 0.65, 3.0), Vector3.new(0, 1.45, -3.25), chassis.Color, Enum.Material.Metal)
+  addDetail("Porta-malas", Vector3.new(6.2, 0.65, 2.5), Vector3.new(0, 1.45, 3.45), chassis.Color, Enum.Material.Metal)
+  addDetail("Teto", Vector3.new(5.5, 0.65, 5.1), Vector3.new(0, 3.0, 0.15), chassis.Color, Enum.Material.Metal)
+  addDetail("Para-brisa dianteiro", Vector3.new(5.35, 1.75, 0.18), Vector3.new(0, 2.2, -2.45), Color3.fromRGB(105, 151, 164), Enum.Material.Glass, 0.38)
+  addDetail("Vidro traseiro", Vector3.new(5.2, 1.5, 0.18), Vector3.new(0, 2.2, 2.65), Color3.fromRGB(105, 151, 164), Enum.Material.Glass, 0.4)
+  for _, side in {-1, 1} do
+    addDetail("Lateral inferior", Vector3.new(0.28, 1.7, 5.0), Vector3.new(side * 3.08, 1.65, 0.15), chassis.Color, Enum.Material.Metal)
+    addDetail("Vidro lateral", Vector3.new(0.16, 1.25, 4.45), Vector3.new(side * 3.02, 2.45, 0.15), Color3.fromRGB(105, 151, 164), Enum.Material.Glass, 0.42)
+    addDetail("Retrovisor", Vector3.new(0.55, 0.5, 0.7), Vector3.new(side * 3.45, 2.25, -2.05), Color3.fromRGB(39, 45, 47), Enum.Material.Metal)
+  end
+  addDetail("Para-choque dianteiro", Vector3.new(6.8, 0.55, 0.55), Vector3.new(0, 0.6, -5.45), Color3.fromRGB(43, 47, 48), Enum.Material.Metal)
+  addDetail("Para-choque traseiro", Vector3.new(6.8, 0.55, 0.55), Vector3.new(0, 0.6, 5.45), Color3.fromRGB(43, 47, 48), Enum.Material.Metal)
+  addDetail("Grade frontal", Vector3.new(2.8, 0.75, 0.12), Vector3.new(0, 1.05, -5.02), Color3.fromRGB(28, 31, 32), Enum.Material.Metal)
+  for _, side in {-1, 1} do
+    local headlight = addDetail("Farol dianteiro", Vector3.new(1.2, 0.55, 0.18), Vector3.new(side * 2.35, 1.25, -5.02), Color3.fromRGB(255, 239, 184), Enum.Material.Neon)
+    local lamp = Instance.new("PointLight")
+    lamp.Color = Color3.fromRGB(255, 239, 190)
+    lamp.Brightness = 0.65
+    lamp.Range = 13
+    lamp.Parent = headlight
+    addDetail("Lanterna traseira", Vector3.new(1.15, 0.55, 0.18), Vector3.new(side * 2.35, 1.25, 5.02), Color3.fromRGB(190, 47, 38), Enum.Material.Neon)
+  end
   model.PrimaryPart = chassis
   model.Parent = workspace:FindFirstChild("OUTLAND_World") or workspace
   chassis:SetNetworkOwner(nil)
@@ -204,10 +241,51 @@ function VehicleService.Initialize()
   local world = workspace:FindFirstChild("OUTLAND_World")
   if world then
     local garage = Instance.new("Part")
-    garage.Name = "Garagem Municipal"; garage.Size = Vector3.new(20, 1, 14)
+    garage.Name = "Garagem Municipal"
+    garage.Size = Vector3.new(24, 1, 18)
     garage.Position = Catalog.GaragePosition + Vector3.new(0, 0.5, 0)
-    garage.Anchored = true; garage.Color = Color3.fromRGB(64, 75, 72)
-    garage.Material = Enum.Material.Concrete; garage.Parent = world
+    garage.Anchored = true
+    garage.Color = Color3.fromRGB(64, 75, 72)
+    garage.Material = Enum.Material.Concrete
+    garage.Parent = world
+
+    local canopy = Instance.new("Part")
+    canopy.Name = "Cobertura da garagem"
+    canopy.Size = Vector3.new(27, 1, 21)
+    canopy.Position = Catalog.GaragePosition + Vector3.new(0, 12, 0)
+    canopy.Anchored = true
+    canopy.Color = Color3.fromRGB(47, 59, 60)
+    canopy.Material = Enum.Material.Metal
+    canopy.Parent = world
+    for _, offset in {Vector3.new(-11, 6, -8), Vector3.new(11, 6, -8), Vector3.new(-11, 6, 8), Vector3.new(11, 6, 8)} do
+      local pillar = Instance.new("Part")
+      pillar.Name = "Pilar da garagem"
+      pillar.Size = Vector3.new(0.8, 12, 0.8)
+      pillar.Position = Catalog.GaragePosition + offset
+      pillar.Anchored = true
+      pillar.Color = Color3.fromRGB(75, 82, 80)
+      pillar.Material = Enum.Material.Metal
+      pillar.Parent = world
+    end
+    local sign = Instance.new("Part")
+    sign.Name = "Placa - Garagem Municipal"
+    sign.Size = Vector3.new(16, 3, 0.5)
+    sign.Position = Catalog.GaragePosition + Vector3.new(0, 9, -9.5)
+    sign.Anchored = true
+    sign.Color = Color3.fromRGB(31, 45, 48)
+    sign.Material = Enum.Material.Metal
+    sign.Parent = world
+    local surface = Instance.new("SurfaceGui")
+    surface.Face = Enum.NormalId.Front
+    surface.Parent = sign
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundTransparency = 1
+    label.Text = "GARAGEM MUNICIPAL"
+    label.TextColor3 = Color3.fromRGB(245, 236, 207)
+    label.TextScaled = true
+    label.Font = Enum.Font.GothamBold
+    label.Parent = surface
     local prompt = Instance.new("ProximityPrompt")
     prompt.ActionText = "Abrir garagem"; prompt.ObjectText = "Garagem municipal"
     prompt.HoldDuration = 0.5; prompt.MaxActivationDistance = 12; prompt.Parent = garage
