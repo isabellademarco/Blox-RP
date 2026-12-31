@@ -86,9 +86,10 @@ local function createDriver(parent: Instance, seat: VehicleSeat, index: number):
   description.LeftLegColor = Color3.fromRGB(43,47,49)
   description.RightLegColor = Color3.fromRGB(43,47,49)
   description.TorsoColor = shirt
-  description.BodyTypeScale = 0.15
-  description.HeightScale = 1
-  description.WidthScale = 0.95
+  description.BodyTypeScale = 0.25
+  description.HeightScale = 0.92
+  description.WidthScale = 0.92
+  description.HeadScale = 0.95
 
   local ok, result = pcall(function()
     return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R6)
@@ -242,13 +243,13 @@ local function createVehicle(parent: Instance, index: number, vehicleClass: stri
     makePart(model, "Base da carroceria", Vector3.new(width-0.3,1.0,length-0.8), Vector3.new(0,0.75,0), color, Enum.Material.Metal, nil, chassis)
     makePart(model, "Capô", Vector3.new(width-0.7,0.65,3.8), Vector3.new(0,1.45,-(length/2-2.5)), color, Enum.Material.Metal, nil, chassis)
     makePart(model, "Porta-malas", Vector3.new(width-0.7,0.65,3.0), Vector3.new(0,1.4,length/2-2.0), color, Enum.Material.Metal, nil, chassis)
-    makePart(model, "Teto", Vector3.new(width-1.6,0.65,6.2), Vector3.new(0,3.25,0.1), color, Enum.Material.Metal, nil, chassis)
-    makePart(model, "Para-brisa dianteiro", Vector3.new(width-1.9,1.85,0.18), Vector3.new(0,2.55,-3.15), Color3.fromRGB(91,145,163), Enum.Material.Glass, 0.28, chassis)
-    makePart(model, "Vidro traseiro", Vector3.new(width-1.9,1.65,0.18), Vector3.new(0,2.5,3.25), Color3.fromRGB(91,145,163), Enum.Material.Glass, 0.32, chassis)
+    makePart(model, "Teto", Vector3.new(width-1.6,0.65,6.2), Vector3.new(0,3.8,0.1), color, Enum.Material.Metal, nil, chassis)
+    makePart(model, "Para-brisa dianteiro", Vector3.new(width-1.9,1.85,0.18), Vector3.new(0,2.9,-3.15), Color3.fromRGB(91,145,163), Enum.Material.Glass, 0.28, chassis)
+    makePart(model, "Vidro traseiro", Vector3.new(width-1.9,1.65,0.18), Vector3.new(0,2.85,3.25), Color3.fromRGB(91,145,163), Enum.Material.Glass, 0.32, chassis)
     for _, side in {-1,1} do
       makePart(model, "Porta lateral", Vector3.new(0.28,1.7,5.8), Vector3.new(side*(width/2-0.08),1.55,0.1), color, Enum.Material.Metal, nil, chassis)
-      makePart(model, "Vidro lateral dianteiro", Vector3.new(0.16,1.35,2.55), Vector3.new(side*(width/2-0.05),2.65,-1.45), Color3.fromRGB(91,145,163), Enum.Material.Glass, 0.3, chassis)
-      makePart(model, "Vidro lateral traseiro", Vector3.new(0.16,1.35,2.45), Vector3.new(side*(width/2-0.05),2.65,1.45), Color3.fromRGB(91,145,163), Enum.Material.Glass, 0.3, chassis)
+      makePart(model, "Vidro lateral dianteiro", Vector3.new(0.16,1.35,2.55), Vector3.new(side*(width/2-0.05),2.9,-1.45), Color3.fromRGB(91,145,163), Enum.Material.Glass, 0.3, chassis)
+      makePart(model, "Vidro lateral traseiro", Vector3.new(0.16,1.35,2.45), Vector3.new(side*(width/2-0.05),2.9,1.45), Color3.fromRGB(91,145,163), Enum.Material.Glass, 0.3, chassis)
       makePart(model, "Retrovisor", Vector3.new(0.45,0.5,0.6), Vector3.new(side*(width/2+0.2),2.3,-2.7), Color3.fromRGB(33,38,39), Enum.Material.Metal, nil, chassis)
       makePart(model, "Maçaneta", Vector3.new(0.12,0.18,0.8), Vector3.new(side*(width/2+0.09),1.9,0.1), Color3.fromRGB(194,197,188), Enum.Material.Metal, nil, chassis)
       for _, z in {-length/2+2.5,length/2-2.5} do
@@ -267,7 +268,7 @@ local function createVehicle(parent: Instance, index: number, vehicleClass: stri
   local seat = Instance.new("VehicleSeat")
   seat.Name = "DriverSeat"
   seat.Size = Vector3.new(2,0.8,2)
-  seat.CFrame = chassis.CFrame * CFrame.new(0,1.25,-1.0)
+  seat.CFrame = chassis.CFrame * CFrame.new(0,0.8,-1.0)
   seat.Anchored = false
   seat.CanCollide = false
   seat.Parent = model
