@@ -33,6 +33,12 @@ local function snapshot(player: Player)
   return { vehicles = vehicles, properties = properties, active = activeVehicles[player.UserId] ~= nil }
 end
 
+local function isNear(player: Player, position: Vector3, radius: number): boolean
+  local character = player.Character
+  local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+  return root ~= nil and root:IsA("BasePart") and (root.Position - position).Magnitude <= radius
+end
+
 local function destroyVehicle(userId: number)
   local model = activeVehicles[userId]
   if model then model:Destroy() end
@@ -132,6 +138,7 @@ local function action(player: Player, name: any, payload: any)
       local id = payload.id
       local def = if typeof(id) == "string" then Catalog.Properties[id] else nil
       if not def then message = "Propriedade indisponível."
+      elseif not isNear(player, def.position, 55) then message = "Aproxime-se do imóvel para concluir a compra."
       elseif owns(profile.ownedProperties, id) then message = "Você já possui essa propriedade."
       elseif profile.cash < def.price then message = "Dinheiro em espécie insuficiente."
       else
