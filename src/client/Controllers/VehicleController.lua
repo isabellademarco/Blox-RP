@@ -54,13 +54,16 @@ function Controller.Initialize()
     end
     add("— VEÍCULOS DISPONÍVEIS —", function() end)
     add("Hatchback urbano  •  comprar por R$ 4.200", function() if invoke("buyVehicle", { id = "Hatchback" }) then refresh() end end)
+    add("Sedan executivo  •  comprar por R$ 6.800", function() if invoke("buyVehicle", { id = "Sedan" }) then refresh() end end)
+    add("Picape utilitária  •  comprar por R$ 9.500", function() if invoke("buyVehicle", { id = "Pickup" }) then refresh() end end)
+    add("Van de transporte  •  comprar por R$ 11.500", function() if invoke("buyVehicle", { id = "Van" }) then refresh() end end)
     add("Alugar veículo municipal  •  R$ 150", function() if invoke("rent", {}) then refresh() end end)
     add("Retirar veículo da garagem", function() if invoke("spawn", {}) then refresh() end end)
     add("Guardar veículo", function() if invoke("store", {}) then refresh() end end)
     add("Abastecer tanque  •  R$ 4 por litro", function() if invoke("refuel", {}) then refresh() end end)
     add("— VEÍCULOS DE SUA PROPRIEDADE —", function() end)
     for _, vehicle in data.vehicles do
-      add(vehicle.name .. "  •  combustível " .. tostring(math.floor(vehicle.fuel)) .. "%", function() end)
+      add(vehicle.name .. "  •  combustível " .. tostring(math.floor(vehicle.fuel)) .. "%  •  retirar", function() if invoke("spawn", { id = vehicle.id }) then refresh() end end)
     end
     add("— IMÓVEIS DISPONÍVEIS —", function() end)
     add("Casa Residencial Aurora  •  R$ 12.500", function() if invoke("buyProperty", { id = "HouseAurora" }) then refresh() end end)
