@@ -70,6 +70,12 @@ function Controller.Initialize()
     task.defer(function() list.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 12) end)
   end
   open.Activated:Connect(function() panel.Visible = not panel.Visible; if panel.Visible then refresh() end end)
+  player:GetAttributeChangedSignal("OutlandGarageOpen"):Connect(function()
+    if player:GetAttribute("OutlandGarageOpen") == true then
+      panel.Visible = true
+      refresh()
+    end
+  end)
   local close = make("TextButton", panel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(32, 28), Text = "X", BackgroundColor3 = Color3.fromRGB(65, 53, 49), TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold })
   close.Activated:Connect(function() panel.Visible = false end)
   UserInputService.InputBegan:Connect(function(input, processed)
