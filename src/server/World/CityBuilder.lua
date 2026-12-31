@@ -70,9 +70,55 @@ local function buildRoads(parent: Instance)
     makePart(parent, "Faixa central - transversal", Vector3.new(0.35, 0.08, 15), Vector3.new(0, 0.07, z), COLORS.Line, Enum.Material.SmoothPlastic)
   end
 
+  -- Ruas coletoras delimitam os quarteirões e conectam os estabelecimentos.
+  for _, x in {-195, 195} do
+    makePart(parent, "Rua coletora", Vector3.new(700, 0.9, 16), Vector3.new(x, -0.55, 0), COLORS.Asphalt, Enum.Material.Asphalt)
+    for _, side in {-1, 1} do
+      makePart(parent, "Calcada de rua coletora", Vector3.new(700, 1, 5), Vector3.new(x + side * 11, -0.2, 0), COLORS.Sidewalk, Enum.Material.Concrete)
+    end
+  end
+  for _, z in {-190, 170} do
+    makePart(parent, "Rua coletora", Vector3.new(16, 0.9, 700), Vector3.new(0, -0.54, z), COLORS.Asphalt, Enum.Material.Asphalt)
+    for _, side in {-1, 1} do
+      makePart(parent, "Calcada de rua coletora", Vector3.new(5, 1, 700), Vector3.new(0, -0.19, z + side * 11), COLORS.Sidewalk, Enum.Material.Concrete)
+    end
+  end
+
   for i = -3, 3 do
     makePart(parent, "Faixa de pedestres", Vector3.new(2.2, 0.1, 12), Vector3.new(i * 3.2, 0.08, 20), Color3.fromRGB(230, 228, 216), Enum.Material.SmoothPlastic)
     makePart(parent, "Faixa de pedestres", Vector3.new(12, 0.1, 2.2), Vector3.new(20, 0.08, i * 3.2), Color3.fromRGB(230, 228, 216), Enum.Material.SmoothPlastic)
+  end
+end
+
+local function buildStreetFurniture(parent: Instance)
+  local furniture = Instance.new("Folder")
+  furniture.Name = "04 - Mobiliário urbano"
+  furniture.Parent = parent
+
+  local lampPositions = {
+    Vector3.new(-280, 0, -27), Vector3.new(-140, 0, -27),
+    Vector3.new(140, 0, -27), Vector3.new(280, 0, -27),
+    Vector3.new(-280, 0, 27), Vector3.new(-140, 0, 27),
+    Vector3.new(140, 0, 27), Vector3.new(280, 0, 27),
+  }
+
+  for index, position in lampPositions do
+    local pole = makePart(furniture, "Poste de iluminação", Vector3.new(0.7, 13, 0.7),
+      position + Vector3.new(0, 6.5, 0), Color3.fromRGB(65, 69, 67), Enum.Material.Metal)
+    pole.Shape = Enum.PartType.Cylinder
+    pole.CFrame = CFrame.new(pole.Position) * CFrame.Angles(0, 0, math.rad(90))
+
+    local arm = makePart(furniture, "Braço do poste", Vector3.new(5, 0.45, 0.45),
+      position + Vector3.new(index % 2 == 0 and -2 or 2, 12.4, 0), Color3.fromRGB(65, 69, 67), Enum.Material.Metal)
+    local head = makePart(furniture, "Luminária", Vector3.new(2.2, 0.5, 1.2),
+      arm.Position + Vector3.new(index % 2 == 0 and -2 or 2, -0.15, 0), Color3.fromRGB(190, 181, 143), Enum.Material.Metal)
+    local light = Instance.new("PointLight")
+    light.Name = "Luz pública"
+    light.Color = Color3.fromRGB(255, 225, 176)
+    light.Brightness = 1.1
+    light.Range = 24
+    light.Shadows = true
+    light.Parent = head
   end
 end
 
@@ -175,6 +221,7 @@ function CityBuilder.Build(): Model
   landmarks.Name = "03 - Pontos de interesse"
   landmarks.Parent = world
   buildPark(landmarks)
+  buildStreetFurniture(world)
 
   print(string.format("[OUTLAND][WORLD] Região inicial construída: %d edificações.", #Layout))
   return world
