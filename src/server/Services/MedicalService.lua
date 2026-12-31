@@ -64,7 +64,7 @@ local function attachCharacter(player: Player, character: Model)
     character:PivotTo(CFrame.new(HOSPITAL_POSITION))
   end
   humanoid.HealthChanged:Connect(function(health)
-    if health <= 20 and health > 0 and player:GetAttribute("OutlandDowned") ~= true then
+    if health <= 20 and player:GetAttribute("OutlandDowned") ~= true then
       profile = PlayerDataService.GetProfile(player)
       if profile then profile.medicalDowned = true; profile.medicalInjuries = math.min(100, (profile.medicalInjuries or 0) + 1) end
       setDowned(player, character, true)
