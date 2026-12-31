@@ -161,12 +161,11 @@ function TrafficService.Initialize()
   local driverCount=0
   for direction,route in routes do
     local cumulative,total=buildPath(route)
-    for i=1,8 do
-      local index=(direction-1)*5+i
+    for i=1,10 do
+      local index=(direction-1)*10+i
       local model=createCar(folder,index)
-      local speed=16+(i%4)*2
-      local progress=((i-1)/8)*total
-      if direction==2 then progress=((i-1)/8)*total end
+      local speed=19+(i%4)*2
+      local progress=((i-1)/10)*total
       table.insert(cars,{model=model,route=route,cumulative=cumulative,totalLength=total,progress=progress,speed=speed})
       driverCount+=1
     end
@@ -181,7 +180,7 @@ function TrafficService.Initialize()
       end
     end
   end)
-  print(string.format("[OUTLAND][TRAFFIC] %d veículos com motoristas NPC em circulação.",driverCount))
+  print(string.format("[OUTLAND][TRAFFIC] %d veículos NPC em circulação nas rotas urbanas.",driverCount))
 end
 
 return TrafficService
