@@ -26,3 +26,9 @@ jobs:
 
       - name: Build Roblox place
         run: rojo build -o OUTLAND-Test.rbxlx
+      - name: Publish compiled Roblox place
+        uses: actions/upload-artifact@v4
+        with:
+          name: OUTLAND-Test
+          path: OUTLAND-Test.rbxlx
+          if-no-files-found: error
