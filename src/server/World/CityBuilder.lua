@@ -186,6 +186,87 @@ local function addInteriorFurniture(model: Model, definition: any)
   end
 end
 
+local function addArchitecturalDetails(model: Model, definition: any)
+  local position = definition.position
+  local size = definition.size
+  local halfX, halfZ = size.X / 2, size.Z / 2
+  local frontZ = position.Z - halfZ - 1.5
+  local function detail(name: string, partSize: Vector3, offset: Vector3, color: Color3, material: Enum.Material)
+    local part = makePart(model, name, partSize, position + offset, color, material)
+    part.CanCollide = false
+    return part
+  end
+
+  if definition.kind == "HOSPITAL" then
+    detail("Marquise da emergência", Vector3.new(24, 1, 8), Vector3.new(0, 12, -halfZ - 4), Color3.fromRGB(224, 226, 218), Enum.Material.Metal)
+    for _, x in {-10, 10} do
+      detail("Coluna da emergência", Vector3.new(0.9, 11, 0.9), Vector3.new(x, 5.5, -halfZ - 7), Color3.fromRGB(208, 211, 202), Enum.Material.Concrete)
+    end
+    detail("Cruz hospitalar vertical", Vector3.new(1.6, 6, 0.6), Vector3.new(-halfX + 8, size.Y - 8, -halfZ - 1.7), Color3.fromRGB(190, 54, 49), Enum.Material.Neon)
+    detail("Cruz hospitalar horizontal", Vector3.new(6, 1.6, 0.6), Vector3.new(-halfX + 8, size.Y - 8, -halfZ - 1.7), Color3.fromRGB(190, 54, 49), Enum.Material.Neon)
+  elseif definition.kind == "POLÍCIA" then
+    detail("Faixa institucional azul", Vector3.new(size.X - 4, 2.2, 0.45), Vector3.new(0, 17, -halfZ - 1.25), Color3.fromRGB(42, 73, 105), Enum.Material.Metal)
+    detail("Brasão da delegacia", Vector3.new(5, 5, 0.5), Vector3.new(0, 24, -halfZ - 1.4), Color3.fromRGB(211, 190, 115), Enum.Material.Metal)
+    for _, x in {-halfX - 3, halfX + 3} do
+      detail("Mastro da delegacia", Vector3.new(0.35, 15, 0.35), Vector3.new(x, 7.5, -halfZ - 3), Color3.fromRGB(83, 89, 89), Enum.Material.Metal)
+      detail("Bandeira institucional", Vector3.new(4, 2.2, 0.15), Vector3.new(x + 2, 12, -halfZ - 3), Color3.fromRGB(43, 81, 122), Enum.Material.Fabric)
+    end
+  elseif definition.kind == "SUPERMERCADO" then
+    detail("Marquise do mercado", Vector3.new(26, 1, 6), Vector3.new(0, 12, -halfZ - 3), Color3.fromRGB(175, 63, 52), Enum.Material.Metal)
+    for stripe = -2, 2 do
+      detail("Listra da marquise", Vector3.new(1.1, 0.15, 5.8), Vector3.new(stripe * 5, 11.45, -halfZ - 3), Color3.fromRGB(235, 224, 194), Enum.Material.SmoothPlastic)
+    end
+    detail("Plataforma de carga", Vector3.new(18, 1, 8), Vector3.new(halfX + 8, 0.5, 5), Color3.fromRGB(119, 119, 109), Enum.Material.Concrete)
+  elseif definition.kind == "OFICINA" then
+    detail("Portão metálico da oficina", Vector3.new(18, 12, 0.45), Vector3.new(-size.X / 4, 6, -halfZ - 1.3), Color3.fromRGB(67, 75, 77), Enum.Material.Metal)
+    for line = 1, 5 do
+      detail("Ripa do portão", Vector3.new(17.6, 0.18, 0.55), Vector3.new(-size.X / 4, line * 2, -halfZ - 1.6), Color3.fromRGB(112, 119, 117), Enum.Material.Metal)
+    end
+    detail("Placa de oficina", Vector3.new(20, 3, 0.5), Vector3.new(0, size.Y - 5, -halfZ - 1.3), Color3.fromRGB(160, 91, 48), Enum.Material.Metal)
+  elseif definition.kind == "MORADIA" then
+    local balconyY = 24
+    detail("Sacada residencial", Vector3.new(32, 1, 6), Vector3.new(0, balconyY, -halfZ - 3), Color3.fromRGB(133, 127, 115), Enum.Material.Concrete)
+    detail("Guarda-corpo da sacada", Vector3.new(32, 2.2, 0.35), Vector3.new(0, balconyY + 1.6, -halfZ - 5.7), Color3.fromRGB(74, 80, 79), Enum.Material.Metal)
+    for _, x in {-14, 0, 14} do
+      detail("Vaso de sacada", Vector3.new(4, 2, 3), Vector3.new(x, balconyY + 2, -halfZ - 4), Color3.fromRGB(112, 77, 56), Enum.Material.Wood)
+    end
+  elseif definition.kind == "RESTAURANTE" then
+    detail("Marquise do restaurante", Vector3.new(24, 1, 6), Vector3.new(0, 11, -halfZ - 3), Color3.fromRGB(145, 76, 52), Enum.Material.Fabric)
+    for _, x in {-17, 17} do
+      detail("Mesa externa", Vector3.new(6, 0.7, 6), Vector3.new(x, 2.2, -halfZ - 8), Color3.fromRGB(112, 75, 51), Enum.Material.Wood)
+      detail("Base da mesa externa", Vector3.new(0.8, 2, 0.8), Vector3.new(x, 1, -halfZ - 8), Color3.fromRGB(63, 65, 61), Enum.Material.Metal)
+    end
+  elseif definition.kind == "COMBUSTÍVEL" then
+    detail("Cobertura das bombas", Vector3.new(48, 1, 25), Vector3.new(0, 12, -halfZ - 13), Color3.fromRGB(195, 195, 179), Enum.Material.Metal)
+    detail("Faixa vermelha do posto", Vector3.new(48, 1.2, 0.6), Vector3.new(0, 11.2, -halfZ - 25.4), Color3.fromRGB(178, 55, 46), Enum.Material.Metal)
+    for _, x in {-21, 21} do
+      detail("Pilar da cobertura do posto", Vector3.new(0.8, 11, 0.8), Vector3.new(x, 5.5, -halfZ - 13), Color3.fromRGB(88, 91, 85), Enum.Material.Metal)
+    end
+    for _, x in {-12, 0, 12} do
+      detail("Bomba externa de combustível", Vector3.new(3, 6, 3), Vector3.new(x, 3, -halfZ - 13), Color3.fromRGB(190, 63, 49), Enum.Material.Metal)
+    end
+  elseif definition.kind == "PREFEITURA" then
+    detail("Escadaria da prefeitura", Vector3.new(30, 1, 7), Vector3.new(0, 0.5, -halfZ - 4), Color3.fromRGB(174, 174, 164), Enum.Material.Concrete)
+    for _, x in {-25, -8, 8, 25} do
+      detail("Coluna da prefeitura", Vector3.new(2, 18, 2), Vector3.new(x, 9, -halfZ - 2), Color3.fromRGB(205, 204, 190), Enum.Material.Marble)
+    end
+    detail("Frontão da prefeitura", Vector3.new(58, 3, 2), Vector3.new(0, 19, -halfZ - 2), Color3.fromRGB(194, 192, 178), Enum.Material.Concrete)
+  elseif definition.kind == "TRANSPORTE" then
+    detail("Plataforma do terminal", Vector3.new(56, 0.7, 16), Vector3.new(0, 0.35, -halfZ - 10), Color3.fromRGB(133, 140, 137), Enum.Material.Concrete)
+    detail("Cobertura da plataforma", Vector3.new(58, 1, 18), Vector3.new(0, 12, -halfZ - 10), Color3.fromRGB(69, 87, 91), Enum.Material.Metal)
+    for _, x in {-26, 0, 26} do
+      detail("Pilar da plataforma", Vector3.new(0.7, 12, 0.7), Vector3.new(x, 6, -halfZ - 10), Color3.fromRGB(75, 84, 85), Enum.Material.Metal)
+    end
+    detail("Painel de linhas", Vector3.new(12, 5, 0.5), Vector3.new(halfX - 9, 7, -halfZ - 1.4), Color3.fromRGB(35, 61, 67), Enum.Material.Metal)
+  elseif definition.kind == "SERVIÇOS" then
+    detail("Portão do galpão", Vector3.new(20, 14, 0.5), Vector3.new(size.X / 4, 7, -halfZ - 1.3), Color3.fromRGB(71, 77, 73), Enum.Material.CorrodedMetal)
+    for line = 1, 6 do
+      detail("Ranhura do portão", Vector3.new(19.5, 0.18, 0.6), Vector3.new(size.X / 4, line * 2, -halfZ - 1.6), Color3.fromRGB(117, 111, 96), Enum.Material.Metal)
+    end
+    detail("Chaminé industrial", Vector3.new(5, 18, 5), Vector3.new(halfX - 8, size.Y + 9, halfZ - 8), Color3.fromRGB(89, 86, 77), Enum.Material.CorrodedMetal)
+  end
+end
+
 local function buildBuilding(parent: Instance, definition: any)
   local height = definition.size.Y
   local position = definition.position
@@ -256,6 +337,7 @@ local function buildBuilding(parent: Instance, definition: any)
   end)
 
   addSign(model, invisibleReference, definition.name, definition.kind)
+  addArchitecturalDetails(model, definition)
   addInteriorFurniture(model, definition)
 
   -- A iluminação interna dá leitura de espaço e ajuda na exploração noturna.
