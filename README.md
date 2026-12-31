@@ -53,7 +53,8 @@ Jogo multiplayer de mundo aberto para Roblox, ambientado na cidade fictícia bra
 
 A primeira região é gerada no servidor a partir de módulos Luau, sem depender de IDs de modelos externos:
 
-- Duas avenidas principais cruzadas, marcações viárias, faixas de pedestres, meios-fios e calçadas.
+- Duas avenidas principais cruzadas, ruas coletoras delimitando quarteirões, marcações viárias, faixas de pedestres, meios-fios e calçadas.
+- Oito postes de iluminação pública com luminárias e luzes locais.
 - Dez edificações identificadas: mercado, hospital, delegacia, oficina, residencial, restaurante, galpão municipal, posto, prefeitura e terminal.
 - Praça da Esperança com caminhos, bancos, totem de identificação e ponto de spawn.
 - Um galpão com sinais visuais de deterioração e vegetação invasora.
