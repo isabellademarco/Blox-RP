@@ -1,6 +1,7 @@
 --!strict
 
 local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
 local Layout = require(script.Parent:WaitForChild("CityLayout"))
 
 local CityBuilder = {}
@@ -122,37 +123,154 @@ local function buildStreetFurniture(parent: Instance)
   end
 end
 
+local function addInteriorFurniture(model: Model, definition: any)
+  local center = definition.position
+  local size = definition.size
+  local floorY = center.Y + 1.15
+  local function furniture(name: string, partSize: Vector3, offset: Vector3, color: Color3, material: Enum.Material)
+    local part = makePart(model, name, partSize, center + Vector3.new(offset.X, floorY + offset.Y, offset.Z), color, material)
+    part.CanCollide = true
+    return part
+  end
+
+  if definition.kind == "HOSPITAL" then
+    for index = 1, 3 do
+      local x = (index - 2) * 15
+      furniture("Leito hospitalar", Vector3.new(8, 1, 13), Vector3.new(x, 1, 5), Color3.fromRGB(218, 222, 218), Enum.Material.Metal)
+      furniture("Colchão hospitalar", Vector3.new(7.5, 0.6, 11), Vector3.new(x, 1.8, 5), Color3.fromRGB(225, 235, 230), Enum.Material.Fabric)
+      furniture("Travesseiro", Vector3.new(5, 0.8, 2), Vector3.new(x, 2.5, 9), Color3.fromRGB(245, 245, 238), Enum.Material.Fabric)
+      furniture("Mesa auxiliar", Vector3.new(3, 3, 3), Vector3.new(x + 6, 1.5, 4), Color3.fromRGB(180, 184, 178), Enum.Material.Metal)
+    end
+    furniture("Balcão de recepção", Vector3.new(18, 4, 3), Vector3.new(0, 2, -size.Z / 2 + 15), Color3.fromRGB(221, 224, 216), Enum.Material.SmoothPlastic)
+  elseif definition.kind == "SUPERMERCADO" then
+    for row = -1, 1 do
+      furniture("Gôndola de mercado", Vector3.new(5, 5, size.Z - 18), Vector3.new(row * 15, 2.5, 4), Color3.fromRGB(160, 147, 117), Enum.Material.Wood)
+      for shelf = 1, 3 do
+        furniture("Prateleira", Vector3.new(5.4, 0.25, size.Z - 19), Vector3.new(row * 15, shelf * 1.2, 4), Color3.fromRGB(205, 195, 168), Enum.Material.Metal)
+      end
+    end
+    furniture("Caixa do mercado", Vector3.new(10, 3, 4), Vector3.new(0, 1.5, -size.Z / 2 + 9), Color3.fromRGB(89, 106, 85), Enum.Material.Wood)
+  elseif definition.kind == "RESTAURANTE" then
+    for x = -1, 1 do
+      for z = 0, 1 do
+        furniture("Mesa do restaurante", Vector3.new(7, 0.7, 7), Vector3.new(x * 17, 2.8, z * 15), Color3.fromRGB(112, 75, 51), Enum.Material.Wood)
+        for _, dx in {-4, 4} do
+          furniture("Cadeira do restaurante", Vector3.new(2, 2.5, 2), Vector3.new(x * 17 + dx, 1.25, z * 15 + 5), Color3.fromRGB(61, 75, 65), Enum.Material.Wood)
+        end
+      end
+    end
+    furniture("Balcão de atendimento", Vector3.new(20, 4, 4), Vector3.new(0, 2, -size.Z / 2 + 9), Color3.fromRGB(115, 70, 48), Enum.Material.Wood)
+  elseif definition.kind == "OFICINA" then
+    furniture("Bancada mecânica", Vector3.new(22, 3, 4), Vector3.new(-15, 1.5, 9), Color3.fromRGB(76, 82, 82), Enum.Material.Metal)
+    furniture("Armário de ferramentas", Vector3.new(5, 8, 4), Vector3.new(size.X / 2 - 5, 4, 9), Color3.fromRGB(174, 82, 49), Enum.Material.Metal)
+    furniture("Elevador automotivo", Vector3.new(22, 0.8, 3), Vector3.new(0, 0.5, 2), Color3.fromRGB(198, 164, 61), Enum.Material.Metal)
+  elseif definition.kind == "POLÍCIA" or definition.kind == "PREFEITURA" then
+    furniture("Balcão de atendimento", Vector3.new(22, 4, 4), Vector3.new(0, 2, -size.Z / 2 + 10), Color3.fromRGB(83, 103, 116), Enum.Material.Wood)
+    for x = -1, 1 do
+      furniture("Mesa administrativa", Vector3.new(8, 2.5, 5), Vector3.new(x * 17, 1.25, 10), Color3.fromRGB(116, 99, 77), Enum.Material.Wood)
+      furniture("Cadeira administrativa", Vector3.new(2, 3, 2), Vector3.new(x * 17, 1.5, 14), Color3.fromRGB(48, 57, 61), Enum.Material.Metal)
+    end
+  elseif definition.kind == "MORADIA" then
+    furniture("Sofá residencial", Vector3.new(15, 3, 4), Vector3.new(-12, 1.5, 8), Color3.fromRGB(105, 111, 104), Enum.Material.Fabric)
+    furniture("Mesa de centro", Vector3.new(8, 1, 5), Vector3.new(-12, 1, 0), Color3.fromRGB(112, 78, 54), Enum.Material.Wood)
+    furniture("Cama residencial", Vector3.new(12, 2, 15), Vector3.new(15, 1, 9), Color3.fromRGB(222, 222, 211), Enum.Material.Fabric)
+    furniture("Armário residencial", Vector3.new(5, 9, 4), Vector3.new(size.X / 2 - 5, 4.5, -8), Color3.fromRGB(118, 83, 58), Enum.Material.Wood)
+  elseif definition.kind == "COMBUSTÍVEL" then
+    furniture("Balcão do posto", Vector3.new(14, 3, 4), Vector3.new(0, 1.5, -size.Z / 2 + 10), Color3.fromRGB(178, 166, 129), Enum.Material.Metal)
+    for x = -1, 1 do
+      furniture("Bomba de combustível", Vector3.new(3, 7, 3), Vector3.new(x * 17, 3.5, 8), Color3.fromRGB(191, 65, 52), Enum.Material.Metal)
+    end
+  else
+    furniture("Balcão de serviço", Vector3.new(18, 3, 4), Vector3.new(0, 1.5, -size.Z / 2 + 10), Color3.fromRGB(103, 112, 108), Enum.Material.Metal)
+    furniture("Banco de espera", Vector3.new(12, 1, 3), Vector3.new(0, 1, 12), Color3.fromRGB(104, 81, 59), Enum.Material.Wood)
+  end
+end
+
 local function buildBuilding(parent: Instance, definition: any)
   local height = definition.size.Y
   local position = definition.position
   local size = definition.size
+  local halfX, halfZ = size.X / 2, size.Z / 2
+  local wall = 2
+  local doorWidth, doorHeight = 8, 10
   local model = Instance.new("Model")
   model.Name = definition.name
   model.Parent = parent
+  model:SetAttribute("BuildingKind", definition.kind)
+  model:SetAttribute("InteriorAccessible", true)
 
-  local body = makePart(model, "Estrutura", size, position + Vector3.new(0, height / 2, 0), definition.color, Enum.Material.Concrete)
-  body:SetAttribute("PointOfInterest", definition.kind)
-  makePart(model, "Cobertura", Vector3.new(size.X + 2, 2, size.Z + 2), position + Vector3.new(0, height + 1, 0), Color3.fromRGB(76, 77, 72), Enum.Material.Concrete)
+  local floor = makePart(model, "Piso interno", Vector3.new(size.X - 2, 1.2, size.Z - 2), position + Vector3.new(0, 0.1, 0), Color3.fromRGB(145, 139, 124), Enum.Material.Concrete)
+  floor.CanCollide = true
+  local invisibleReference = makePart(model, "Referência da fachada", size, position + Vector3.new(0, height / 2, 0), definition.color, Enum.Material.SmoothPlastic, 1)
+  invisibleReference.CanCollide = false
+  invisibleReference.CanQuery = false
+  invisibleReference.CanTouch = false
 
-  local floors = definition.floors
-  local windowHeight = math.max(8, height / (floors + 1))
-  for floorIndex = 1, floors do
-    local y = position.Y + 5 + (floorIndex - 1) * windowHeight
-    for column = -1, 1 do
-      local x = column * (size.X / 4)
-      if not (floorIndex == 1 and column == 0) then
-        makePart(model, "Janela frontal", Vector3.new(8, 6, 0.35), position + Vector3.new(x, y, -size.Z / 2 - 0.22), COLORS.Glass, Enum.Material.Glass, 0.12)
-      end
-    end
+  -- Casca estrutural: quatro paredes independentes e uma abertura real na fachada.
+  makePart(model, "Parede posterior", Vector3.new(size.X, height, wall), position + Vector3.new(0, height / 2, halfZ), definition.color, Enum.Material.Concrete)
+  makePart(model, "Parede lateral esquerda", Vector3.new(wall, height, size.Z), position + Vector3.new(-halfX, height / 2, 0), definition.color, Enum.Material.Concrete)
+  makePart(model, "Parede lateral direita", Vector3.new(wall, height, size.Z), position + Vector3.new(halfX, height / 2, 0), definition.color, Enum.Material.Concrete)
+  local sideWidth = (size.X - doorWidth) / 2
+  makePart(model, "Fachada esquerda", Vector3.new(sideWidth, height, wall), position + Vector3.new(-(doorWidth + sideWidth) / 2, height / 2, -halfZ), definition.color, Enum.Material.Concrete)
+  makePart(model, "Fachada direita", Vector3.new(sideWidth, height, wall), position + Vector3.new((doorWidth + sideWidth) / 2, height / 2, -halfZ), definition.color, Enum.Material.Concrete)
+  makePart(model, "Viga superior da entrada", Vector3.new(doorWidth, height - doorHeight, wall), position + Vector3.new(0, doorHeight + (height - doorHeight) / 2, -halfZ), definition.color, Enum.Material.Concrete)
+
+  local roof = makePart(model, "Cobertura", Vector3.new(size.X + 2, 2, size.Z + 2), position + Vector3.new(0, height + 1, 0), Color3.fromRGB(67, 72, 70), Enum.Material.Concrete)
+  roof.CanCollide = true
+
+  -- Fachada comercial com esquadrias, vitrines e detalhes de acabamento.
+  for _, x in {-halfX * 0.52, halfX * 0.52} do
+    local window = makePart(model, "Vitrine frontal", Vector3.new(math.min(17, sideWidth - 5), math.min(9, height * 0.34), 0.25), position + Vector3.new(x, math.min(height - 7, 13), -halfZ - 1.12), COLORS.Glass, Enum.Material.Glass, 0.18)
+    window.CanCollide = false
+    local frame = makePart(model, "Moldura da vitrine", Vector3.new(window.Size.X + 1, window.Size.Y + 1, 0.4), window.Position + Vector3.new(0, 0, 0.16), COLORS.Metal, Enum.Material.Metal)
+    frame.CanCollide = false
+    frame.Transparency = 0.15
   end
 
-  makePart(model, "Porta de entrada", Vector3.new(6, 10, 0.5), position + Vector3.new(0, 5, -size.Z / 2 - 0.3), COLORS.Metal, Enum.Material.Metal)
-  addSign(model, body, definition.name, definition.kind)
+  local door = makePart(model, "Porta funcional", Vector3.new(doorWidth - 0.5, doorHeight, 0.65), position + Vector3.new(0, doorHeight / 2, -halfZ - 1.3), COLORS.Metal, Enum.Material.Metal, 0.08)
+  door:SetAttribute("IsOpen", false)
+  local prompt = Instance.new("ProximityPrompt")
+  prompt.Name = "AbrirFecharPorta"
+  prompt.ActionText = "Abrir"
+  prompt.ObjectText = definition.name
+  prompt.HoldDuration = 0.15
+  prompt.MaxActivationDistance = 11
+  prompt.RequiresLineOfSight = false
+  prompt.Parent = door
+  local closedCFrame = door.CFrame
+  local openCFrame = closedCFrame * CFrame.new((doorWidth - 1) / 2, 0, 0) * CFrame.Angles(0, math.rad(95), 0) * CFrame.new(-(doorWidth - 1) / 2, 0, 0)
+  local moving = false
+  prompt.Triggered:Connect(function()
+    if moving or not door.Parent then return end
+    moving = true
+    local opening = not door:GetAttribute("IsOpen")
+    door.CanCollide = not opening
+    local tween = TweenService:Create(door, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+      CFrame = if opening then openCFrame else closedCFrame,
+    })
+    tween:Play()
+    tween.Completed:Wait()
+    door:SetAttribute("IsOpen", opening)
+    prompt.ActionText = if opening then "Fechar" else "Abrir"
+    moving = false
+  end)
+
+  addSign(model, invisibleReference, definition.name, definition.kind)
+  addInteriorFurniture(model, definition)
+
+  -- A iluminação interna dá leitura de espaço e ajuda na exploração noturna.
+  local ceilingLight = makePart(model, "Luminária interna", Vector3.new(5, 0.3, 3), position + Vector3.new(0, height - 1.5, 0), Color3.fromRGB(235, 229, 196), Enum.Material.Neon)
+  ceilingLight.CanCollide = false
+  local light = Instance.new("PointLight")
+  light.Color = Color3.fromRGB(255, 238, 204)
+  light.Brightness = 1.2
+  light.Range = math.min(32, size.X)
+  light.Parent = ceilingLight
 
   if definition.damaged then
-    makePart(model, "Painel danificado", Vector3.new(18, 1.2, 0.8), position + Vector3.new(-size.X / 3, height * 0.68, -size.Z / 2 - 0.7), Color3.fromRGB(55, 59, 53), Enum.Material.Metal)
-    makePart(model, "Entulho", Vector3.new(12, 2, 8), position + Vector3.new(size.X / 2 + 4, 1, -size.Z / 2), Color3.fromRGB(91, 87, 78), Enum.Material.Rock)
-    makePart(model, "Vegetação invasora", Vector3.new(2, 7, 2), position + Vector3.new(-size.X / 2 - 1, 3.5, size.Z / 2), Color3.fromRGB(56, 91, 52), Enum.Material.Grass)
+    makePart(model, "Painel danificado", Vector3.new(18, 1.2, 0.8), position + Vector3.new(-size.X / 3, height * 0.68, -halfZ - 1.1), Color3.fromRGB(55, 59, 53), Enum.Material.Metal)
+    makePart(model, "Entulho", Vector3.new(12, 2, 8), position + Vector3.new(halfX + 4, 1, -halfZ), Color3.fromRGB(91, 87, 78), Enum.Material.Rock)
+    makePart(model, "Vegetação invasora", Vector3.new(2, 7, 2), position + Vector3.new(-halfX - 1, 3.5, halfZ), Color3.fromRGB(56, 91, 52), Enum.Material.Grass)
   end
 end
 
