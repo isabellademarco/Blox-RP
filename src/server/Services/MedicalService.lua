@@ -34,7 +34,7 @@ local function snapshot(player: Player)
         health = if humanoid then math.floor(humanoid.Health) else 0, downed = target:GetAttribute("OutlandDowned") == true })
     end
   end
-  return { job = profile.job, downed = player:GetAttribute("OutlandDowned") == true, targets = targets }
+  return { job = profile.job, downed = player:GetAttribute("OutlandDowned") == true, targets = if authorized(player) then targets else {} }
 end
 
 local function setDowned(player: Player, character: Model, value: boolean)
@@ -59,7 +59,10 @@ local function attachCharacter(player: Player, character: Model)
   local humanoid = character:WaitForChild("Humanoid", 10)
   if not humanoid or not humanoid:IsA("Humanoid") then return end
   local profile = PlayerDataService.GetProfile(player)
-  if profile and profile.medicalDowned == true then setDowned(player, character, true) end
+  if profile and profile.medicalDowned == true then
+    setDowned(player, character, true)
+    character:PivotTo(CFrame.new(HOSPITAL_POSITION))
+  end
   humanoid.HealthChanged:Connect(function(health)
     if health <= 20 and health > 0 and player:GetAttribute("OutlandDowned") ~= true then
       profile = PlayerDataService.GetProfile(player)
@@ -126,19 +129,25 @@ local function invoke(player: Player, action: any, payload: any)
     elseif action == "selfTreatment" then
       local root = rootOf(player)
       if not root or (root.Position - HOSPITAL_POSITION).Magnitude > 32 then message = "Dirija-se ao Hospital Municipal."; return end
-      if player:GetAttribute("OutlandDowned") == true then message = "Solicite atendimento de outro jogador."; return end
       local character = player.Character
       local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
       if not humanoid then message = "Personagem indisponível."; return end
       local oldInjuries = profile.medicalInjuries or 0
+      local oldDowned = profile.medicalDowned == true
       local oldRecords = table.clone(profile.medicalRecords or {})
+      profile.medicalDowned = false
       profile.medicalInjuries = 0
       profile.medicalRecords = profile.medicalRecords or {}
       table.insert(profile.medicalRecords, 1, { kind = "Alta médica", detail = "Atendimento no Hospital Municipal", at = os.time() })
       while #profile.medicalRecords > 30 do table.remove(profile.medicalRecords) end
+      if oldDowned then setDowned(player, character, false) end
       humanoid.Health = humanoid.MaxHealth
       if PlayerDataService.Save(player) then success, message = true, "Alta médica registrada."
-      else profile.medicalInjuries = oldInjuries; profile.medicalRecords = oldRecords; message = "Não foi possível registrar o atendimento." end
+      else
+        profile.medicalDowned = oldDowned; profile.medicalInjuries = oldInjuries; profile.medicalRecords = oldRecords
+        if oldDowned then setDowned(player, character, true) end
+        message = "Não foi possível registrar o atendimento."
+      end
     else message = "Ação não reconhecida." end
   end)
   if not ok then warn("[OUTLAND][MEDICAL]", err); success, message = false, "Falha interna." end
