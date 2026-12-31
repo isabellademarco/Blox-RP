@@ -9,7 +9,7 @@ local Config = {
   Camera = { ToggleKey = Enum.KeyCode.V, ThirdPersonZoom = 10 },
   Persistence = { SaveIntervalSeconds = 120, MaxRetries = 3, RetryDelaySeconds = 2 },
   -- Preencha com UserIds confiáveis antes de habilitar nomeações institucionais.
-  InstitutionAdminUserIds = {},
+  InstitutionAdminUserIds = {} :: { number },
 }
 
 return table.freeze(Config)
