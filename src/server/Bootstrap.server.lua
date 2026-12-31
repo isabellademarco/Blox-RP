@@ -1,0 +1,52 @@
+--!strict
+
+local Players = game:GetService("Players")
+local Services = script.Parent:WaitForChild("Services")
+local PlayerDataService = require(Services:WaitForChild("PlayerDataService"))
+local SpawnService = require(Services:WaitForChild("SpawnService"))
+
+Players.CharacterAutoLoads = false
+SpawnService.Initialize()
+
+local function onPlayerAdded(player: Player)
+  if not PlayerDataService.Load(player) then
+    player:Kick("Não foi possível carregar seus dados com segurança. Tente novamente.")
+    return
+  end
+  if player.Parent == Players then player:LoadCharacter() end
+  print(string.format("[OUTLAND][PLAYER] Perfil carregado: %s (%d)", player.Name, player.UserId))
+end
+
+Players.PlayerAdded:Connect(function(player) task.spawn(onPlayerAdded, player) end)
+for _, player in Players:GetPlayers() do task.spawn(onPlayerAdded, player) end
+
+Players.PlayerRemoving:Connect(function(player)
+  if not PlayerDataService.Save(player) then warn("[OUTLAND][DATA] Falha ao salvar", player.Name) end
+  PlayerDataService.Release(player)
+end)
+
+task.spawn(function()
+  while true do
+    task.wait(120)
+    for _, player in Players:GetPlayers() do
+      task.spawn(function()
+        if not PlayerDataService.Save(player) then warn("[OUTLAND][DATA] Salvamento periódico falhou:", player.Name) end
+      end)
+    end
+  end
+end)
+
+game:BindToClose(function()
+  local pending = 0
+  for _, player in Players:GetPlayers() do
+    pending += 1
+    task.spawn(function()
+      PlayerDataService.Save(player)
+      pending -= 1
+    end)
+  end
+  local deadline = os.clock() + 25
+  while pending > 0 and os.clock() < deadline do task.wait(0.1) end
+end)
+
+print("[OUTLAND] Servidor inicializado.")
