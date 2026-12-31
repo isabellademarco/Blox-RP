@@ -11,8 +11,8 @@ local Catalog = {
     HouseAurora = { name = "Casa Residencial Aurora", kind = "Casa", price = 12500, position = Vector3.new(-115, 0, 245), size = Vector3.new(62, 58, 52) },
     ShopMarket = { name = "Ponto Comercial Mercado", kind = "Comercial", price = 18500, position = Vector3.new(-115, 0, -112), size = Vector3.new(68, 34, 54) },
   } :: { [string]: PropertyDefinition },
-  GaragePosition = Vector3.new(275, 0, 245),
-  VehicleSpawnPosition = Vector3.new(315, 3, 245),
+  GaragePosition = Vector3.new(330, 0, 245),
+  VehicleSpawnPosition = Vector3.new(355, -0.5, 245),
   FuelPrice = 4,
   MaxTransaction = 50000,
 }
