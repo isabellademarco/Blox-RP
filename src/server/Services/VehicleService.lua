@@ -122,6 +122,7 @@ local function action(player: Player, name: any, payload: any)
   local oldVehicles = table.clone(profile.ownedVehicles)
   local oldProperties = table.clone(profile.ownedProperties)
   local oldFuel = fuel[player.UserId]
+  local oldVehicleFuel = table.clone(profile.vehicleFuel or {})
   local ok, err = pcall(function()
     if name == "snapshot" then success, message = true, "Dados atualizados."
     elseif name == "buyVehicle" then
@@ -146,7 +147,8 @@ local function action(player: Player, name: any, payload: any)
         success, message = true, "Propriedade adquirida."
       end
     elseif name == "spawn" then
-      success, message = createVehicle(player)
+      if not isNear(player, Catalog.GaragePosition, 28) then message = "Aproxime-se da garagem para retirar o veículo."
+      else success, message = createVehicle(player) end
     elseif name == "store" then
       if not activeVehicles[player.UserId] then message = "Não há veículo ativo."
       else
@@ -156,6 +158,7 @@ local function action(player: Player, name: any, payload: any)
         if PlayerDataService.Save(player) then destroyVehicle(player.UserId); success, message = true, "Veículo guardado." else message = "Falha ao salvar combustível; veículo mantido fora da garagem." end
       end
     elseif name == "refuel" then
+      if not isNear(player, Catalog.GaragePosition, 32) then message = "Abasteça na garagem municipal." else
       local model = activeVehicles[player.UserId]
       if not model then message = "Retire seu veículo primeiro."
       else
@@ -170,10 +173,12 @@ local function action(player: Player, name: any, payload: any)
           success, message = true, "Tanque abastecido."
         end
       end
+      end
     else message = "Ação não reconhecida." end
   end)
   if not ok then
     profile.cash = oldCash; profile.ownedVehicles = oldVehicles; profile.ownedProperties = oldProperties
+    profile.vehicleFuel = oldVehicleFuel
     fuel[player.UserId] = oldFuel
     warn("[OUTLAND][VEHICLE]", err); success, message = false, "Falha interna."
   end
@@ -232,7 +237,9 @@ function VehicleService.Initialize()
         if current > 0 then
           current = math.max(0, current - dt * math.abs(seat.ThrottleFloat) * 0.08)
           fuel[userId] = current; model:SetAttribute("Fuel", math.floor(current))
-        else seat.ThrottleFloat = 0 end
+        else
+          if drive and drive:IsA("LinearVelocity") then drive.VectorVelocity = Vector3.zero end
+        end
         end
       end
     end
