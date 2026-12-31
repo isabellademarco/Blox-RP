@@ -69,6 +69,7 @@ local function snapshot(player: Player)
   end
   return {
     job = profile.job, jailUntil = profile.jailUntil or 0,
+    medicalRecords = profile.medicalRecords or {},
     records = profile.legalRecords or {}, nearby = nearby, reports = reportList,
     policeAuthorized = profile.job == "Policia",
     adminAuthorized = isAdmin(player),
@@ -98,6 +99,7 @@ local function invoke(player: Player, action: any, payload: any)
       if busy[target.UserId] then message = "Jogador está realizando outra operação."; return end
       busy[target.UserId] = true
       local oldJob = targetProfile.job
+      local oldRecords = table.clone(targetProfile.legalRecords or {})
       targetProfile.job = role
       addRecord(targetProfile, "Nomeação", "Cargo institucional: " .. Catalog.Jobs[role].name)
       if PlayerDataService.Save(target) then
@@ -105,6 +107,7 @@ local function invoke(player: Player, action: any, payload: any)
         success, message = true, "Nomeação institucional concluída."
       else
         targetProfile.job = oldJob
+        targetProfile.legalRecords = oldRecords
         message = "Falha ao salvar nomeação."
       end
       busy[target.UserId] = nil
@@ -204,6 +207,16 @@ function Service.Initialize()
   jail.Position = JAIL_POSITION - Vector3.new(0, 2, 0); jail.Anchored = true
   jail.Color = Color3.fromRGB(65, 70, 75); jail.Material = Enum.Material.Concrete
   jail.Parent = workspace:FindFirstChild("OUTLAND_World") or workspace
+  local cellFolder = Instance.new("Folder"); cellFolder.Name = "Cela de custódia"; cellFolder.Parent = jail.Parent
+  local function wall(name: string, size: Vector3, offset: Vector3)
+    local part = Instance.new("Part"); part.Name = name; part.Size = size
+    part.Position = JAIL_POSITION + offset; part.Anchored = true; part.Color = Color3.fromRGB(74, 82, 86)
+    part.Material = Enum.Material.Metal; part.Parent = cellFolder
+  end
+  wall("Parede norte", Vector3.new(28, 7, 1), Vector3.new(0, 3, -11))
+  wall("Parede sul", Vector3.new(28, 7, 1), Vector3.new(0, 3, 11))
+  wall("Parede leste", Vector3.new(1, 7, 22), Vector3.new(14, 3, 0))
+  wall("Parede oeste", Vector3.new(1, 7, 22), Vector3.new(-14, 3, 0))
   local function bindPlayer(player: Player)
     player.CharacterAdded:Connect(function(character)
       task.wait(0.5)
