@@ -80,9 +80,11 @@ local function invoke(player: Player, action: any, payload: any)
   local profile = PlayerDataService.GetProfile(player)
   if not profile then return false, "Perfil indisponível.", nil end
   if busy[player.UserId] then return false, "Aguarde a operação anterior.", nil end
-  local now = os.clock()
-  if requestTimes[player.UserId] and now - requestTimes[player.UserId] < 0.65 then return false, "Aguarde antes de enviar outra solicitação.", nil end
-  requestTimes[player.UserId] = now
+  if action ~= "snapshot" then
+    local now = os.clock()
+    if requestTimes[player.UserId] and now - requestTimes[player.UserId] < 0.65 then return false, "Aguarde antes de enviar outra solicitação.", nil end
+    requestTimes[player.UserId] = now
+  end
   busy[player.UserId] = true
   local success, message = false, "Ação inválida."
   local ok, err = pcall(function()
@@ -105,6 +107,7 @@ local function invoke(player: Player, action: any, payload: any)
       if busy[target.UserId] then message = "Paciente está em outro atendimento."; return end
       busy[target.UserId] = true
       local oldDowned, oldInjuries = targetProfile.medicalDowned, targetProfile.medicalInjuries
+      local oldHealth = humanoid.Health
       local oldRecords = table.clone(targetProfile.medicalRecords or {})
       if action == "revive" then
         targetProfile.medicalDowned = false
@@ -122,7 +125,7 @@ local function invoke(player: Player, action: any, payload: any)
       else
         targetProfile.medicalDowned, targetProfile.medicalInjuries = oldDowned, oldInjuries
         targetProfile.medicalRecords = oldRecords
-        if action == "revive" then setDowned(target, character, true) end
+        if action == "revive" then setDowned(target, character, true) else humanoid.Health = oldHealth end
         message = "Falha ao salvar atendimento; estado restaurado."
       end
       busy[target.UserId] = nil
@@ -133,6 +136,7 @@ local function invoke(player: Player, action: any, payload: any)
       local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
       if not humanoid then message = "Personagem indisponível."; return end
       local oldInjuries = profile.medicalInjuries or 0
+      local oldHealth = humanoid.Health
       local oldDowned = profile.medicalDowned == true
       local oldRecords = table.clone(profile.medicalRecords or {})
       profile.medicalDowned = false
@@ -146,6 +150,7 @@ local function invoke(player: Player, action: any, payload: any)
       else
         profile.medicalDowned = oldDowned; profile.medicalInjuries = oldInjuries; profile.medicalRecords = oldRecords
         if oldDowned then setDowned(player, character, true) end
+        humanoid.Health = oldHealth
         message = "Não foi possível registrar o atendimento."
       end
     else message = "Ação não reconhecida." end
