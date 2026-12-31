@@ -4,7 +4,7 @@ local Players = game:GetService("Players")
 local Services = script.Parent:WaitForChild("Services")
 local World = script.Parent:WaitForChild("World")
 
-local PlayerDataService = require(Services:WaitForChild("PlayerDataService"))
+local PlayerDataService = require(Services:WaitForChild("PlayerDataService"))\nlocal CharacterService = require(Services:WaitForChild("CharacterService"))
 local SpawnService = require(Services:WaitForChild("SpawnService"))
 local EnvironmentService = require(Services:WaitForChild("EnvironmentService"))
 local CityBuilder = require(World:WaitForChild("CityBuilder"))
@@ -14,14 +14,14 @@ Players.CharacterAutoLoads = false
 -- World systems are initialized before any player is allowed to spawn.
 EnvironmentService.Initialize()
 CityBuilder.Build()
-SpawnService.Initialize()
+SpawnService.Initialize()\nCharacterService.Initialize()
 
 local function onPlayerAdded(player: Player)
   if not PlayerDataService.Load(player) then
     player:Kick("Não foi possível carregar seus dados com segurança. Tente novamente.")
     return
   end
-  if player.Parent == Players then player:LoadCharacter() end
+  if not CharacterService.HasCharacter(player) then\n    local deadline = os.clock() + 180\n    while player.Parent == Players and not CharacterService.HasCharacter(player) and os.clock() < deadline do\n      task.wait(0.5)\n    end\n  end\n  if player.Parent ~= Players then return end\n  if not CharacterService.HasCharacter(player) then\n    player:Kick("A criação do personagem expirou. Entre novamente para tentar.")\n    return\n  end\n  player:LoadCharacter()
   print(string.format("[OUTLAND][PLAYER] Perfil carregado: %s (%d)", player.Name, player.UserId))
 end
 
