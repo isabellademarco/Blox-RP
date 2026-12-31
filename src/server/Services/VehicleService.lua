@@ -46,7 +46,8 @@ local function createVehicle(player: Player): (boolean, string)
   local vehicleId = profile.ownedVehicles[1]
   local def = Catalog.Vehicles[vehicleId]
   if not def then return false, "Modelo indisponível." end
-  local remainingFuel = fuel[player.UserId] or def.maxFuel
+  local remainingFuel = profile.vehicleFuel and profile.vehicleFuel[vehicleId] or def.maxFuel
+  fuel[player.UserId] = remainingFuel
   if remainingFuel <= 0 then return false, "Veículo sem combustível." end
 
   local model = Instance.new("Model")
@@ -141,7 +142,12 @@ local function action(player: Player, name: any, payload: any)
       success, message = createVehicle(player)
     elseif name == "store" then
       if not activeVehicles[player.UserId] then message = "Não há veículo ativo."
-      else destroyVehicle(player.UserId); success, message = true, "Veículo guardado." end
+      else
+        local model = activeVehicles[player.UserId]
+        local vehicleId = if model then model:GetAttribute("VehicleId") else nil
+        if typeof(vehicleId) == "string" then profile.vehicleFuel = profile.vehicleFuel or {}; profile.vehicleFuel[vehicleId] = fuel[player.UserId] or 0 end
+        if PlayerDataService.Save(player) then destroyVehicle(player.UserId); success, message = true, "Veículo guardado." else message = "Falha ao salvar combustível; veículo mantido fora da garagem." end
+      end
     elseif name == "refuel" then
       local model = activeVehicles[player.UserId]
       if not model then message = "Retire seu veículo primeiro."
@@ -151,11 +157,19 @@ local function action(player: Player, name: any, payload: any)
         local cost = math.ceil((def.maxFuel - current) * Catalog.FuelPrice)
         if cost <= 0 then message = "O tanque já está cheio."
         elseif profile.cash < cost then message = "Dinheiro insuficiente para completar o tanque."
-        else profile.cash -= cost; fuel[player.UserId] = def.maxFuel; model:SetAttribute("Fuel", def.maxFuel); success, message = true, "Tanque abastecido." end
+        else
+          profile.cash -= cost; fuel[player.UserId] = def.maxFuel; model:SetAttribute("Fuel", def.maxFuel)
+          profile.vehicleFuel = profile.vehicleFuel or {}; profile.vehicleFuel[model:GetAttribute("VehicleId")] = def.maxFuel
+          success, message = true, "Tanque abastecido."
+        end
       end
     else message = "Ação não reconhecida." end
   end)
-  if not ok then warn("[OUTLAND][VEHICLE]", err); success, message = false, "Falha interna." end
+  if not ok then
+    profile.cash = oldCash; profile.ownedVehicles = oldVehicles; profile.ownedProperties = oldProperties
+    fuel[player.UserId] = oldFuel
+    warn("[OUTLAND][VEHICLE]", err); success, message = false, "Falha interna."
+  end
   if success and name ~= "snapshot" and name ~= "spawn" and name ~= "store" then
     if not PlayerDataService.Save(player) then
       profile.cash = oldCash; profile.ownedVehicles = oldVehicles; profile.ownedProperties = oldProperties
