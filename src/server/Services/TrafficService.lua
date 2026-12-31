@@ -93,7 +93,8 @@ local function createCar(parent: Instance, index: number): Model
     Color3.fromRGB(69,105,77), Color3.fromRGB(223,220,207),
   }
   local color = colors[(index-1)%#colors+1]
-  makePart(model,"Chassi",Vector3.new(6.6,1.0,11.5),Vector3.new(0,1.05,0),Color3.fromRGB(36,40,41),Enum.Material.Metal)
+  local chassis=makePart(model,"Chassi",Vector3.new(6.6,1.0,11.5),Vector3.new(0,1.05,0),Color3.fromRGB(36,40,41),Enum.Material.Metal)
+  model.PrimaryPart=chassis
   makePart(model,"Carroceria",Vector3.new(6.2,1.2,8.6),Vector3.new(0,1.85,0),color,Enum.Material.Metal)
   makePart(model,"Capô",Vector3.new(5.9,0.55,2.7),Vector3.new(0,2.5,-3.3),color,Enum.Material.Metal)
   makePart(model,"Porta-malas",Vector3.new(5.9,0.55,2.2),Vector3.new(0,2.5,3.35),color,Enum.Material.Metal)
@@ -175,7 +176,7 @@ function TrafficService.Initialize()
         car.progress += car.speed*dt
         local position,direction=samplePath(car)
         local target=position+direction*3
-        car.model:PivotTo(CFrame.lookAt(position+Vector3.new(0,0.15,0),target+Vector3.new(0,0.15,0)))
+        car.model:PivotTo(CFrame.lookAt(position+Vector3.new(0,1.05,0),target+Vector3.new(0,1.05,0)))
       end
     end
   end)
