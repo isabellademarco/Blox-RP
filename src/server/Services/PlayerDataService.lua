@@ -66,7 +66,8 @@ function Service.Load(player: Player): boolean
         return false
       end
       if player.Parent ~= Players then return false end
-      profile.transactions = if typeof(profile.transactions) == "table" then profile.transactions else {}\n      profile.lastSeen = os.time()
+      profile.transactions = if typeof(profile.transactions) == "table" then profile.transactions else {}
+      profile.lastSeen = os.time()
       profiles[player.UserId] = profile
       publish(player, profile)
       return true
