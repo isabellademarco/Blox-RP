@@ -267,6 +267,74 @@ local function addArchitecturalDetails(model: Model, definition: any)
   end
 end
 
+local function addBuildingFinish(model: Model, definition: any)
+  local position=definition.position
+  local size=definition.size
+  local halfX,halfZ=size.X/2,size.Z/2
+  local floors=math.max(1,definition.floors or 1)
+  local trimColor=Color3.fromRGB(75,79,75)
+  local accent=if definition.kind=="HOSPITAL" then Color3.fromRGB(63,133,133)
+    elseif definition.kind=="POLÍCIA" then Color3.fromRGB(45,76,111)
+    elseif definition.kind=="SUPERMERCADO" then Color3.fromRGB(174,63,51)
+    elseif definition.kind=="RESTAURANTE" then Color3.fromRGB(175,119,70)
+    elseif definition.kind=="MORADIA" then Color3.fromRGB(112,100,87)
+    else Color3.fromRGB(103,111,105)
+  local function detail(name: string, partSize: Vector3, offset: Vector3, color: Color3, material: Enum.Material, transparency: number?)
+    local part=makePart(model,name,partSize,position+offset,color,material,transparency)
+    part.CanCollide=false
+    part.CanTouch=false
+    part.CanQuery=false
+    return part
+  end
+
+  -- Base, frisos, cornija e pilastras criam profundidade na fachada.
+  detail("Rodapé arquitetônico",Vector3.new(size.X+1,1.4,0.7),Vector3.new(0,1,-halfZ-1.3),trimColor,Enum.Material.Concrete)
+  detail("Cornija superior frontal",Vector3.new(size.X+2,1.2,1.4),Vector3.new(0,size.Y-0.6,-halfZ-1.5),accent,Enum.Material.Concrete)
+  detail("Friso horizontal da fachada",Vector3.new(size.X,0.45,0.55),Vector3.new(0,size.Y*0.52,-halfZ-1.4),accent,Enum.Material.Metal)
+  for _,x in {-halfX+2,halfX-2} do
+    detail("Pilastra frontal",Vector3.new(1.5,size.Y-2,0.8),Vector3.new(x,size.Y/2,-halfZ-1.35),trimColor,Enum.Material.Concrete)
+    detail("Capitel da pilastra",Vector3.new(2.4,0.7,1.1),Vector3.new(x,size.Y-1.7,-halfZ-1.4),accent,Enum.Material.Concrete)
+  end
+
+  -- Janelas superiores repetidas por pavimento, com moldura e peitoril.
+  if floors>1 then
+    local floorHeight=size.Y/floors
+    for floorIndex=2,floors do
+      local y=(floorIndex-0.5)*floorHeight
+      for column=-1,1 do
+        local x=column*(halfX-13)
+        local glass=detail("Janela de pavimento",Vector3.new(7,6,0.22),Vector3.new(x,y,-halfZ-1.28),Color3.fromRGB(94,143,158),Enum.Material.Glass,0.28)
+        detail("Moldura da janela",Vector3.new(7.9,6.9,0.3),Vector3.new(x,y,-halfZ-1.48),accent,Enum.Material.Metal)
+        glass.ZIndex=1
+        detail("Peitoril de janela",Vector3.new(8.5,0.5,0.7),Vector3.new(x,y-3.25,-halfZ-1.5),trimColor,Enum.Material.Concrete)
+      end
+      detail("Faixa entre pavimentos",Vector3.new(size.X+1,0.55,0.8),Vector3.new(0,floorIndex*floorHeight,-halfZ-1.35),accent,Enum.Material.Concrete)
+    end
+  end
+
+  -- Janelas laterais para que os edifícios não pareçam caixas cegas.
+  for _,side in {-1,1} do
+    for row=1,math.max(2,math.floor(size.Z/18)) do
+      local z=-halfZ+row*(size.Z/(math.max(2,math.floor(size.Z/18))+1))
+      local y=math.min(size.Y-6,10+(row%2)*4)
+      detail("Janela lateral",Vector3.new(0.25,5,7),Vector3.new(side*(halfX+0.12),y,z),Color3.fromRGB(94,143,158),Enum.Material.Glass,0.25)
+      detail("Moldura lateral",Vector3.new(0.35,5.8,7.8),Vector3.new(side*(halfX+0.25),y,z),accent,Enum.Material.Metal)
+    end
+  end
+
+  -- Equipamentos de cobertura e drenagem dão acabamento à silhueta.
+  detail("Casa de máquinas",Vector3.new(9,3,7),Vector3.new(halfX-9,size.Y+2.7,halfZ-8),Color3.fromRGB(92,98,94),Enum.Material.Metal)
+  detail("Duto de ventilação",Vector3.new(2,5,2),Vector3.new(-halfX+8,size.Y+3,halfZ-8),Color3.fromRGB(108,112,107),Enum.Material.Metal)
+  detail("Calha frontal",Vector3.new(size.X,0.35,0.45),Vector3.new(0,size.Y+0.1,-halfZ-1.2),trimColor,Enum.Material.Metal)
+
+  if definition.kind=="SUPERMERCADO" or definition.kind=="RESTAURANTE" or definition.kind=="OFICINA" then
+    detail("Marquise comercial",Vector3.new(math.min(size.X-8,42),1,5),Vector3.new(0,12,-halfZ-4),accent,Enum.Material.Metal)
+    for stripe=-4,4 do
+      detail("Faixa da marquise",Vector3.new(0.7,0.12,4.8),Vector3.new(stripe*4.5,11.42,-halfZ-4),Color3.fromRGB(232,222,199),Enum.Material.SmoothPlastic)
+    end
+  end
+end
+
 local function buildBuilding(parent: Instance, definition: any)
   local height = definition.size.Y
   local position = definition.position
@@ -338,6 +406,7 @@ local function buildBuilding(parent: Instance, definition: any)
 
   addSign(model, invisibleReference, definition.name, definition.kind)
   addArchitecturalDetails(model, definition)
+  addBuildingFinish(model, definition)
   addInteriorFurniture(model, definition)
 
   -- A iluminação interna dá leitura de espaço e ajuda na exploração noturna.
