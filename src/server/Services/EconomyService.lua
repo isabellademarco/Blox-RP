@@ -185,6 +185,9 @@ function EconomyService.Initialize()
         prompt.HoldDuration = 2; prompt.MaxActivationDistance = 12; prompt.RequiresLineOfSight = false
         prompt.Parent = marker
         prompt.Triggered:Connect(function(player)
+          local character = player.Character
+          local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+          if not root or not root:IsA("BasePart") or (root.Position - marker.Position).Magnitude > 14 then return end
           local profile = PlayerDataService.GetProfile(player)
           if not profile or profile.job ~= id or busy[player.UserId] then return end
           local last = player:GetAttribute("OutlandLastJobTask_" .. id) or 0
