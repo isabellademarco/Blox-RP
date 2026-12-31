@@ -1,0 +1,24 @@
+name: Rojo Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Validate Rojo project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Rojo 7.8.1
+        run: cargo install rojo --version 7.8.1 --locked
+
+      - name: Build Roblox place
+        run: rojo build -o OUTLAND-Test.rbxlx
