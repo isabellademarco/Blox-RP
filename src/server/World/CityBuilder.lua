@@ -488,7 +488,7 @@ function CityBuilder.Build(): Model
   world.Name = WORLD_NAME
   world.Parent = Workspace
 
-  local ground = makePart(world, "Terreno base - região inicial", Vector3.new(760, 2, 760), Vector3.new(0, -2, 0), Color3.fromRGB(83, 91, 76), Enum.Material.Ground)
+  local ground = makePart(world, "Terreno base - região inicial", Vector3.new(760, 2, 760), Vector3.new(0, -1, 0), Color3.fromRGB(83, 91, 76), Enum.Material.Ground)
   ground.Locked = true
 
   local roads = Instance.new("Folder")
