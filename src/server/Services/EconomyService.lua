@@ -34,7 +34,9 @@ local function snapshot(player: Player): { [string]: any }?
   table.sort(inventory, function(a, b) return a.name < b.name end)
   local jobs = {}
   for id, job in Catalog.Jobs do
-    table.insert(jobs, { id = id, name = job.name, description = job.description, reward = job.reward })
+    if not Catalog.InstitutionalJobs[id] then
+      table.insert(jobs, { id = id, name = job.name, description = job.description, reward = job.reward })
+    end
   end
   table.sort(jobs, function(a, b) return a.name < b.name end)
   local items = {}
