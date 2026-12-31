@@ -26,6 +26,8 @@ function Controller.Initialize()
     Text = "INSTITUIÇÕES  [I]", Font = Enum.Font.GothamBold, TextSize = 11,
   }) :: TextButton
   make("UICorner", open, { CornerRadius = UDim.new(0, 8) })
+  local toast = make("TextLabel", gui, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 16), Size = UDim2.fromOffset(520, 42), BackgroundColor3 = Color3.fromRGB(34, 48, 56), TextColor3 = Color3.fromRGB(244, 234, 201), Text = "", Visible = false, Font = Enum.Font.GothamMedium, TextSize = 12, TextWrapped = true }) :: TextLabel
+  make("UICorner", toast, { CornerRadius = UDim.new(0, 8) })
   local panel = make("Frame", gui, {
     Name = "InstitutionPanel", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
     Size = UDim2.fromOffset(590, 540), BackgroundColor3 = Color3.fromRGB(21, 29, 34), Visible = false,
@@ -39,7 +41,7 @@ function Controller.Initialize()
   local durationBox = make("TextBox", fields, { Size = UDim2.new(0.22, -4, 0, 30), Position = UDim2.new(0.22, 2, 0, 0), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Tempo (s)", Text = "60", Font = Enum.Font.Gotham, TextSize = 11, ClearTextOnFocus = false }) :: TextBox
   local targetBox = make("TextBox", fields, { Size = UDim2.new(0.27, -4, 0, 30), Position = UDim2.new(0.44, 4, 0, 0), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "UserId alvo", Text = "", Font = Enum.Font.Gotham, TextSize = 11, ClearTextOnFocus = false }) :: TextBox
   local reasonBox = make("TextBox", fields, { Size = UDim2.new(0.29, -4, 0, 30), Position = UDim2.new(0.71, 4, 0, 0), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Motivo / descrição", Text = "", Font = Enum.Font.Gotham, TextSize = 11, ClearTextOnFocus = false }) :: TextBox
-  local roleBox = make("TextBox", fields, { Size = UDim2.new(0.34, -4, 0, 30), Position = UDim2.fromOffset(0, 36), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Cargo: Policia / Medico / Bombeiro / AdministracaoPublica", Text = "", Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false }) :: TextBox
+  local roleBox = make("TextBox", fields, { Size = UDim2.new(0.34, -4, 0, 30), Position = UDim2.fromOffset(0, 36), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Cargo: Policia / Medico / Bombeiro / ServicosPublicos / AdministracaoPublica", Text = "", Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false }) :: TextBox
   local rankBox = make("TextBox", fields, { Size = UDim2.new(0.22, -4, 0, 30), Position = UDim2.new(0.34, 2, 0, 36), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Patente", Text = "Soldado", Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false }) :: TextBox
   local reportBox = make("TextBox", fields, { Size = UDim2.new(0.44, -4, 0, 30), Position = UDim2.new(0.56, 4, 0, 36), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Relato de serviço público (8-100 caracteres)", Text = "", Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false }) :: TextBox
   local list = make("ScrollingFrame", panel, { Position = UDim2.fromOffset(0, 146), Size = UDim2.new(1, 0, 1, -192), BackgroundColor3 = Color3.fromRGB(29, 39, 45), BorderSizePixel = 0, ScrollBarThickness = 5, CanvasSize = UDim2.new() }) :: ScrollingFrame
@@ -124,8 +126,9 @@ function Controller.Initialize()
     task.defer(function() list.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 12) end)
   end
   broadcastEvent.OnClientEvent:Connect(function(role, sender, message)
-    status.Text = "[" .. tostring(role) .. "] " .. tostring(sender) .. ": " .. tostring(message)
-    status.TextColor3 = Color3.fromRGB(231, 204, 143)
+    toast.Text = "[" .. tostring(role) .. "] " .. tostring(sender) .. ": " .. tostring(message)
+    toast.Visible = true
+    task.delay(7, function() toast.Visible = false end)
   end)
   open.Activated:Connect(function() panel.Visible = not panel.Visible; if panel.Visible then refresh() end end)
   local close = make("TextButton", panel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(32, 28), Text = "X", BackgroundColor3 = Color3.fromRGB(65, 53, 49), TextColor3 = Color3.new(1,1,1), Font = Enum.Font.GothamBold })
