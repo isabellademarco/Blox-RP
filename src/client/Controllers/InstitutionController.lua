@@ -17,6 +17,7 @@ function Controller.Initialize()
   local remotes = ReplicatedStorage:WaitForChild("OutlandRemotes")
   local institutionRemote = remotes:WaitForChild("InstitutionAction") :: RemoteFunction
   local medicalRemote = remotes:WaitForChild("MedicalAction") :: RemoteFunction
+  local broadcastEvent = remotes:WaitForChild("InstitutionBroadcast") :: RemoteEvent
   local gui = Instance.new("ScreenGui")
   gui.Name = "OutlandInstitutionHUD"; gui.ResetOnSpawn = false; gui.Parent = player:WaitForChild("PlayerGui")
   local open = make("TextButton", gui, {
@@ -38,8 +39,9 @@ function Controller.Initialize()
   local durationBox = make("TextBox", fields, { Size = UDim2.new(0.22, -4, 0, 30), Position = UDim2.new(0.22, 2, 0, 0), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Tempo (s)", Text = "60", Font = Enum.Font.Gotham, TextSize = 11, ClearTextOnFocus = false }) :: TextBox
   local targetBox = make("TextBox", fields, { Size = UDim2.new(0.27, -4, 0, 30), Position = UDim2.new(0.44, 4, 0, 0), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "UserId alvo", Text = "", Font = Enum.Font.Gotham, TextSize = 11, ClearTextOnFocus = false }) :: TextBox
   local reasonBox = make("TextBox", fields, { Size = UDim2.new(0.29, -4, 0, 30), Position = UDim2.new(0.71, 4, 0, 0), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Motivo / descrição", Text = "", Font = Enum.Font.Gotham, TextSize = 11, ClearTextOnFocus = false }) :: TextBox
-  local roleBox = make("TextBox", fields, { Size = UDim2.new(0.48, -4, 0, 30), Position = UDim2.fromOffset(0, 36), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Cargo: Policia / Medico / Bombeiro / AdministracaoPublica", Text = "", Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false }) :: TextBox
-  local reportBox = make("TextBox", fields, { Size = UDim2.new(0.52, -4, 0, 30), Position = UDim2.new(0.48, 4, 0, 36), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Relato de serviço público (8-100 caracteres)", Text = "", Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false }) :: TextBox
+  local roleBox = make("TextBox", fields, { Size = UDim2.new(0.34, -4, 0, 30), Position = UDim2.fromOffset(0, 36), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Cargo: Policia / Medico / Bombeiro / AdministracaoPublica", Text = "", Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false }) :: TextBox
+  local rankBox = make("TextBox", fields, { Size = UDim2.new(0.22, -4, 0, 30), Position = UDim2.new(0.34, 2, 0, 36), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Patente", Text = "Soldado", Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false }) :: TextBox
+  local reportBox = make("TextBox", fields, { Size = UDim2.new(0.44, -4, 0, 30), Position = UDim2.new(0.56, 4, 0, 36), BackgroundColor3 = Color3.fromRGB(42, 53, 59), TextColor3 = Color3.new(1,1,1), PlaceholderText = "Relato de serviço público (8-100 caracteres)", Text = "", Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false }) :: TextBox
   local list = make("ScrollingFrame", panel, { Position = UDim2.fromOffset(0, 146), Size = UDim2.new(1, 0, 1, -192), BackgroundColor3 = Color3.fromRGB(29, 39, 45), BorderSizePixel = 0, ScrollBarThickness = 5, CanvasSize = UDim2.new() }) :: ScrollingFrame
   make("UICorner", list, { CornerRadius = UDim.new(0, 8) })
   local layout = make("UIListLayout", list, { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) :: UIListLayout
@@ -63,7 +65,7 @@ function Controller.Initialize()
       order += 1
       local item = button(label, callback); item.LayoutOrder = order
     end
-    add("Vínculo atual: " .. tostring(data.job), function() end)
+    add("Vínculo atual: " .. tostring(data.job) .. "  •  patente: " .. tostring(data.rank), function() end)
     if data.jailUntil > os.time() then
       add("Cumprindo detenção — pagar fiança de R$ 350", function() if call(institutionRemote, "bail", {}) then refresh() end end)
     end
@@ -100,7 +102,12 @@ function Controller.Initialize()
       add("Nomear UserId informado para cargo institucional", function()
         local id = tonumber(targetBox.Text)
         if not id or roleBox.Text == "" then status.Text = "Informe UserId e cargo institucional."; return end
-        if call(institutionRemote, "appoint", { targetUserId = id, role = roleBox.Text }) then refresh() end
+        if call(institutionRemote, "appoint", { targetUserId = id, role = roleBox.Text, rank = rankBox.Text }) then refresh() end
+      end)
+    end
+    if data.job == "Policia" or data.job == "AdministracaoPublica" then
+      add("Enviar comunicado institucional", function()
+        if call(institutionRemote, "broadcast", { message = reportBox.Text }) then reportBox.Text = ""; refresh() end
       end)
     end
     add("Registrar solicitação municipal", function()
@@ -116,6 +123,10 @@ function Controller.Initialize()
     end
     task.defer(function() list.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 12) end)
   end
+  broadcastEvent.OnClientEvent:Connect(function(role, sender, message)
+    status.Text = "[" .. tostring(role) .. "] " .. tostring(sender) .. ": " .. tostring(message)
+    status.TextColor3 = Color3.fromRGB(231, 204, 143)
+  end)
   open.Activated:Connect(function() panel.Visible = not panel.Visible; if panel.Visible then refresh() end end)
   local close = make("TextButton", panel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(32, 28), Text = "X", BackgroundColor3 = Color3.fromRGB(65, 53, 49), TextColor3 = Color3.new(1,1,1), Font = Enum.Font.GothamBold })
   close.Activated:Connect(function() panel.Visible = false end)
