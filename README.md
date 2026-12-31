@@ -147,8 +147,8 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 ### Polícia e justiça
 
 - Carreiras institucionais protegidas contra autoatribuição pelo quadro civil de profissões.
-- Nomeação institucional executada no servidor, com lista explícita de UserIds autorizados em `OutlandConfig.InstitutionAdminUserIds`.
-- Patentes policiais iniciais: Soldado, Cabo, Sargento, Tenente, Capitão e Comandante.
+- Nomeação institucional executada no servidor, com lista explícita de UserIds autorizados em `OutlandConfig.InstitutionAdminUserIds`. O perfil também precisa da marca persistente `institutionApproved`; um antigo vínculo civil com Serviços Públicos, por si só, não concede poderes administrativos.
+- Patentes policiais iniciais: Soldado, Cabo, Sargento, Tenente, Capitao e Comandante. A patente fica registrada, mas ainda não altera permissões hierárquicas.
 - Identificação funcional gerada no servidor no formato `NE-<UserId>`.
 - Consulta de jogadores próximos e dados de atuação restrita às funções institucionais autorizadas.
 - Aplicação de multas de R$ 10 a R$ 1.500, com débito em dinheiro/conta, motivo obrigatório, validação de proximidade e persistência.
