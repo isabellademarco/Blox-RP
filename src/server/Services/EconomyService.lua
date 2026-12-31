@@ -55,6 +55,19 @@ local function logTransaction(profile: any, kind: string, amount: number, detail
   while #profile.transactions > 30 do table.remove(profile.transactions) end
 end
 
+local function capture(profile: any): { [string]: any }
+  return {
+    cash = profile.cash, bank = profile.bank, job = profile.job, experience = profile.experience,
+    inventory = table.clone(profile.inventory), transactions = table.clone(profile.transactions or {}),
+  }
+end
+
+local function restore(profile: any, previous: { [string]: any })
+  profile.cash = previous.cash; profile.bank = previous.bank; profile.job = previous.job
+  profile.experience = previous.experience; profile.inventory = previous.inventory
+  profile.transactions = previous.transactions
+end
+
 local function publish(player: Player, profile: any)
   player:SetAttribute("OutlandCash", profile.cash)
   player:SetAttribute("OutlandBank", profile.bank)
@@ -66,6 +79,7 @@ local function transact(player: Player, action: string, payload: any): (boolean,
   if not profile then return false, "Perfil indisponível.", nil end
   if busy[player.UserId] then return false, "Aguarde a operação anterior.", nil end
   busy[player.UserId] = true
+  local previous = capture(profile)
   local success, message = false, "Operação inválida."
   local ok, err = pcall(function()
     if action == "deposit" or action == "withdraw" then
@@ -128,7 +142,11 @@ local function transact(player: Player, action: string, payload: any): (boolean,
     warn("[OUTLAND][ECONOMY] Transação interrompida:", player.UserId, err)
     success, message = false, "Falha interna. Nenhuma confirmação foi emitida."
   end
-  if success then publish(player, profile) end
+  if success and not PlayerDataService.Save(player) then
+    restore(profile, previous)
+    success, message = false, "Não foi possível persistir a operação. Tente novamente."
+  end
+  if success then publish(player, profile) else publish(player, profile) end
   busy[player.UserId] = nil
   return success, message, if success then snapshot(player) else nil
 end
@@ -170,15 +188,18 @@ function EconomyService.Initialize()
           local last = player:GetAttribute("OutlandLastJobTask_" .. id) or 0
           if os.time() - last < job.cooldown then return end
           busy[player.UserId] = true
+          local previous = capture(profile)
           profile.cash += job.reward
           profile.experience += 10
-          player:SetAttribute("OutlandLastJobTask_" .. id, os.time())
           logTransaction(profile, "salário", job.reward, job.taskName .. " — " .. job.name)
-          publish(player, profile)
+          if PlayerDataService.Save(player) then
+            player:SetAttribute("OutlandLastJobTask_" .. id, os.time())
+            publish(player, profile)
+          else
+            restore(profile, previous)
+            warn("[OUTLAND][ECONOMY] Recompensa revertida: falha ao persistir", player.UserId)
+          end
           busy[player.UserId] = nil
-          task.spawn(function()
-            if not PlayerDataService.Save(player) then warn("[OUTLAND][ECONOMY] Falha ao salvar recompensa", player.UserId) end
-          end)
         end)
       end
     end
