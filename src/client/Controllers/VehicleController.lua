@@ -17,6 +17,26 @@ function Controller.Initialize()
   local remote = ReplicatedStorage:WaitForChild("OutlandRemotes"):WaitForChild("VehicleAction") :: RemoteFunction
   local gui = Instance.new("ScreenGui")
   gui.Name = "OutlandVehicleHUD"; gui.ResetOnSpawn = false; gui.Parent = player:WaitForChild("PlayerGui")
+  local drivingHint = make("TextLabel", gui, {
+    Name = "DrivingControls", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -24),
+    Size = UDim2.fromOffset(420, 42), BackgroundColor3 = Color3.fromRGB(22, 29, 31),
+    BackgroundTransparency = 0.12, TextColor3 = Color3.fromRGB(245, 240, 224),
+    Text = "DIRIGINDO  •  W/S acelerar e ré  •  A/D virar  •  ESPAÇO frear",
+    Font = Enum.Font.GothamBold, TextSize = 12, Visible = false,
+  }) :: TextLabel
+  make("UICorner", drivingHint, { CornerRadius = UDim.new(0, 8) })
+  local function watchCharacter(character: Model)
+    local humanoid = character:WaitForChild("Humanoid", 10)
+    if not humanoid or not humanoid:IsA("Humanoid") then return end
+    local function updateDrivingHint()
+      local seatPart = humanoid.SeatPart
+      drivingHint.Visible = seatPart ~= nil and seatPart:IsA("VehicleSeat") and seatPart.Name == "DriverSeat"
+    end
+    humanoid:GetPropertyChangedSignal("SeatPart"):Connect(updateDrivingHint)
+    updateDrivingHint()
+  end
+  player.CharacterAdded:Connect(watchCharacter)
+  if player.Character then task.spawn(watchCharacter, player.Character) end
   local open = make("TextButton", gui, {
     Name = "OpenGarage", Size = UDim2.fromOffset(130, 38), Position = UDim2.new(1, -145, 0, 64),
     BackgroundColor3 = Color3.fromRGB(40, 57, 64), TextColor3 = Color3.fromRGB(232, 237, 235),
