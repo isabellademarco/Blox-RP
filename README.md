@@ -78,7 +78,7 @@ A primeira região é gerada no servidor a partir de módulos Luau, sem depender
 - Construção agrupada em `Workspace.OUTLAND_World`, com pastas separadas para vias, edifícios e pontos de interesse.
 - `Workspace.StreamingEnabled` habilitado no projeto Rojo para preparar o carregamento progressivo do mundo.
 
-Os edifícios atuais são blocos procedurais de prototipagem e estabelecem escala, circulação e localização dos serviços. Não representam ainda modelos arquitetônicos finais, interiores navegáveis, sistemas de atendimento ou estabelecimentos interativos.
+As edificações passaram a usar fachadas segmentadas com abertura de entrada, portas acionadas por ProximityPrompt e interiores navegáveis com mobiliário temático por tipo de estabelecimento. A cidade também recebe vegetação, lixeiras, abrigo de ônibus, veículos estacionados e iluminação de ambiente. Esses modelos são procedurais e ainda podem receber assets artísticos finais.
 
 ## Validação
 
@@ -140,7 +140,7 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 - Catálogo inicial de dois imóveis: Casa Residencial Aurora e Ponto Comercial Mercado, com compra persistente e listagem na interface.
 - Interface de garagem e patrimônio acessível pelo botão ou tecla G.
 
-**Limitações da Fase 5:** o veículo inicial é um protótipo físico procedural e ainda precisa de ajuste de dirigibilidade e colisões no Roblox Studio. Não há ainda venda de veículos/imóveis, aluguel, chaves compartilhadas, trancamento, danos, marchas, motocicletas/caminhões, interiores ou armazenamento dentro de propriedades. A compra de imóveis registra a titularidade, mas ainda não concede controle de portas nem instancia interiores privados. O ponto de retirada é uma garagem municipal compartilhada; ainda não há garagens individuais.
+**Limitações da Fase 5:** o veículo inicial é um protótipo físico procedural e ainda precisa de ajuste de dirigibilidade e colisões no Roblox Studio. Ainda não há venda de veículos/imóveis, chaves compartilhadas, trancamento, danos, marchas, motocicletas/caminhões ou interiores privados vinculados à propriedade. A compra de imóveis registra a titularidade, mas ainda não concede controle de portas nem instancia interiores privados. O ponto de retirada é uma garagem municipal compartilhada; ainda não há garagens individuais.
 
 ## Fase 6 — instituições (primeira entrega)
 
@@ -200,3 +200,19 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 - Integração do serviço e controlador no bootstrap existente.
 
 **Limitações:** o combate é uma interação de extinção por aproximação; ainda não há ferramenta de mangueira, caminhão-tanque, propagação de fogo, dano estrutural, resgate em altura ou incêndios ambientais. As ocorrências são mantidas em memória e não persistem após encerramento do servidor. A validação no Roblox Studio e em multiplayer permanece pendente.
+
+
+## Fase 7 — cidade viva, interiores e mobilidade (incremento)
+
+- Reestruturação das dez edificações: paredes independentes, fachadas com vão de entrada, pisos internos, cobertura e vitrines.
+- Portas funcionais em cada estabelecimento: o jogador usa o prompt **Abrir/Fechar** para entrar; a folha da porta anima e libera a colisão enquanto aberta.
+- Interiores mobiliados conforme a função: leitos e recepção no hospital, gôndolas e caixa no mercado, mesas no restaurante, bancada na oficina, mobiliário residencial e balcões institucionais.
+- Iluminação interna para leitura dos ambientes.
+- Oito NPCs cidadãos com nomes, funções, aparência diferenciada, animações de idle/caminhada, rotas com PathfindingService e interação de conversa por ProximityPrompt.
+- Elementos urbanos adicionais: árvores, lixeiras, abrigo e painel de horários do terminal.
+- Quatro veículos estacionados como ambientação urbana.
+- Hatchback dirigível com carroceria detalhada, vidros, faróis, lanternas, retrovisores, para-choques e prompt para entrar no banco do motorista.
+- Garagem municipal deslocada para um lote aberto, com cobertura, pilares, sinalização e plataforma de retirada.
+- Aluguel de veículo municipal por R$ 150, além da compra permanente, para permitir testar a condução sem exigir saldo inicial elevado.
+
+**Validação pendente:** o workflow de build Rojo é acionado automaticamente após cada commit. Ainda é necessário confirmar a conclusão do build e testar no Roblox Studio: colisão/abertura de portas, navegação dos NPCs, entrada/saída do veículo, dirigibilidade e posicionamento da garagem. O comportamento visual de NPCs usa animações padrão do Roblox; disponibilidade dessas animações e aparência final devem ser conferidas na experiência.
