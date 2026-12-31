@@ -12,17 +12,18 @@ type NPCDefinition = {
   role: string,
   shirtColor: Color3,
   skinColor: Color3,
+  dialogue: string,
 }
 
 local DEFINITIONS: { NPCDefinition } = {
-  { name = "Mariana Costa", role = "Moradora", shirtColor = Color3.fromRGB(150, 76, 63), skinColor = Color3.fromRGB(235, 190, 151) },
-  { name = "João Pedro", role = "Comerciante", shirtColor = Color3.fromRGB(58, 103, 83), skinColor = Color3.fromRGB(180, 125, 86) },
-  { name = "Rafael Santos", role = "Mecânico", shirtColor = Color3.fromRGB(64, 85, 119), skinColor = Color3.fromRGB(210, 165, 122) },
-  { name = "Camila Oliveira", role = "Enfermeira", shirtColor = Color3.fromRGB(224, 224, 213), skinColor = Color3.fromRGB(130, 83, 57) },
-  { name = "Lucas Almeida", role = "Entregador", shirtColor = Color3.fromRGB(190, 139, 61), skinColor = Color3.fromRGB(230, 190, 150) },
-  { name = "Beatriz Souza", role = "Estudante", shirtColor = Color3.fromRGB(105, 82, 137), skinColor = Color3.fromRGB(196, 143, 103) },
-  { name = "Carlos Mendes", role = "Servidor público", shirtColor = Color3.fromRGB(74, 91, 99), skinColor = Color3.fromRGB(112, 75, 50) },
-  { name = "Ana Clara", role = "Moradora", shirtColor = Color3.fromRGB(176, 103, 128), skinColor = Color3.fromRGB(244, 207, 176) },
+  { name = "Mariana Costa", role = "Moradora", shirtColor = Color3.fromRGB(150, 76, 63), skinColor = Color3.fromRGB(235, 190, 151), dialogue = "A praça está mais movimentada hoje. Tomara que a cidade se recupere." },
+  { name = "João Pedro", role = "Comerciante", shirtColor = Color3.fromRGB(58, 103, 83), skinColor = Color3.fromRGB(180, 125, 86), dialogue = "Meu mercado está aberto. Precisa de mantimentos?" },
+  { name = "Rafael Santos", role = "Mecânico", shirtColor = Color3.fromRGB(64, 85, 119), skinColor = Color3.fromRGB(210, 165, 122), dialogue = "Se o carro fizer barulho, pode trazer aqui na oficina." },
+  { name = "Camila Oliveira", role = "Enfermeira", shirtColor = Color3.fromRGB(224, 224, 213), skinColor = Color3.fromRGB(130, 83, 57), dialogue = "O hospital está atendendo. Cuide bem da sua saúde." },
+  { name = "Lucas Almeida", role = "Entregador", shirtColor = Color3.fromRGB(190, 139, 61), skinColor = Color3.fromRGB(230, 190, 150), dialogue = "As entregas não podem parar, mesmo nos dias difíceis." },
+  { name = "Beatriz Souza", role = "Estudante", shirtColor = Color3.fromRGB(105, 82, 137), skinColor = Color3.fromRGB(196, 143, 103), dialogue = "Estou esperando o ônibus para voltar para casa." },
+  { name = "Carlos Mendes", role = "Servidor público", shirtColor = Color3.fromRGB(74, 91, 99), skinColor = Color3.fromRGB(112, 75, 50), dialogue = "A prefeitura está recebendo solicitações dos moradores." },
+  { name = "Ana Clara", role = "Moradora", shirtColor = Color3.fromRGB(176, 103, 128), skinColor = Color3.fromRGB(244, 207, 176), dialogue = "Você já conheceu os estabelecimentos do centro?" },
 }
 
 local ROUTES = {
@@ -93,7 +94,7 @@ local function addNameplate(model: Model, head: BasePart, definition: NPCDefinit
     text.TextWrapped = true
     text.TextScaled = true
     text.Font = Enum.Font.Gotham
-    text.Text = "Olá, " .. (player:GetAttribute("CharacterName") or player.DisplayName) .. "! Bem-vindo(a) a Nova Esperança."
+    text.Text = "Olá, " .. (player:GetAttribute("CharacterName") or player.DisplayName) .. "! " .. definition.dialogue
     text.Parent = speech
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, 8)
