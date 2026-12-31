@@ -48,6 +48,8 @@ local function valid(value: any): boolean
     and typeof(value.experience) == "number" and typeof(value.reputation) == "number"
     and typeof(value.job) == "string" and typeof(value.inventory) == "table"
     and typeof(value.ownedVehicles) == "table" and typeof(value.ownedProperties) == "table"
+    and (function() for _, id in value.ownedVehicles do if typeof(id) ~= "string" then return false end end; return true end)()
+    and (function() for _, id in value.ownedProperties do if typeof(id) ~= "string" then return false end end; return true end)()
     and typeof(value.createdAt) == "number"
     and typeof(value.lastSeen) == "number"
     and (function()
