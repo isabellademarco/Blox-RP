@@ -123,7 +123,8 @@ local function invoke(player: Player, action: any, payload: any)
       if profile.job ~= "Policia" and profile.job ~= "AdministracaoPublica" then message = "Comunicação restrita às instituições autorizadas."; return end
       local content = payload.message
       if typeof(content) ~= "string" or #content < 4 or #content > 120 then message = "Mensagem institucional inválida."; return end
-      local event = ReplicatedStorage:FindFirstChild("InstitutionBroadcast")
+      local remoteFolder = ReplicatedStorage:FindFirstChild("OutlandRemotes")
+      local event = if remoteFolder then remoteFolder:FindFirstChild("InstitutionBroadcast") else nil
       if event and event:IsA("RemoteEvent") then
         event:FireAllClients(profile.job, player:GetAttribute("CharacterName") or player.Name, string.sub(content, 1, 120))
         success, message = true, "Comunicado institucional enviado."
@@ -242,7 +243,13 @@ function Service.Initialize()
     player.CharacterAdded:Connect(function(character)
       task.wait(0.5)
       local profile = PlayerDataService.GetProfile(player)
-      if profile and (profile.jailUntil or 0) > os.time() then character:PivotTo(CFrame.new(JAIL_POSITION)) end
+      if profile then
+        player:SetAttribute("OutlandPoliceRank", profile.policeRank or "Sem patente")
+        if profile.job == "Policia" or profile.job == "Medico" or profile.job == "Bombeiro" or profile.job == "AdministracaoPublica" then
+          player:SetAttribute("OutlandInstitutionBadge", "NE-" .. tostring(player.UserId))
+        end
+        if (profile.jailUntil or 0) > os.time() then character:PivotTo(CFrame.new(JAIL_POSITION)) end
+      end
     end)
   end
   Players.PlayerAdded:Connect(bindPlayer)
