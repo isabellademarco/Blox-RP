@@ -6,6 +6,7 @@ local World = script.Parent:WaitForChild("World")
 
 local PlayerDataService = require(Services:WaitForChild("PlayerDataService"))
 local CharacterService = require(Services:WaitForChild("CharacterService"))
+local EconomyService = require(Services:WaitForChild("EconomyService"))
 local SpawnService = require(Services:WaitForChild("SpawnService"))
 local EnvironmentService = require(Services:WaitForChild("EnvironmentService"))
 local CityBuilder = require(World:WaitForChild("CityBuilder"))
@@ -17,6 +18,7 @@ EnvironmentService.Initialize()
 CityBuilder.Build()
 SpawnService.Initialize()
 CharacterService.Initialize()
+EconomyService.Initialize()
 
 local function onPlayerAdded(player: Player)
   if not PlayerDataService.Load(player) then
