@@ -54,6 +54,7 @@ function Controller.Initialize()
     end
     add("— VEÍCULOS DISPONÍVEIS —", function() end)
     add("Hatchback urbano  •  comprar por R$ 4.200", function() if invoke("buyVehicle", { id = "Hatchback" }) then refresh() end end)
+    add("Alugar veículo municipal  •  caução R$ 150", function() if invoke("rent", {}) then refresh() end end)
     add("Retirar veículo da garagem", function() if invoke("spawn", {}) then refresh() end end)
     add("Guardar veículo", function() if invoke("store", {}) then refresh() end end)
     add("Abastecer tanque  •  R$ 4 por litro", function() if invoke("refuel", {}) then refresh() end end)
