@@ -37,6 +37,7 @@ Jogo multiplayer de mundo aberto para Roblox, ambientado na cidade fictícia bra
     │   │   ├── PlayerDataService.lua
     │   │   ├── PoliceJusticeService.lua
     │   │   ├── SpawnService.lua
+    │   │   ├── TrafficService.lua
     │   │   └── VehicleService.lua
     │   └── World
     │       ├── CityBuilder.lua
@@ -211,11 +212,26 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 - Portas funcionais em cada estabelecimento: o jogador usa o prompt **Abrir/Fechar** para entrar; a folha da porta anima e libera a colisão enquanto aberta.
 - Interiores mobiliados conforme a função: leitos e recepção no hospital, gôndolas e caixa no mercado, mesas no restaurante, bancada na oficina, mobiliário residencial e balcões institucionais.
 - Iluminação interna para leitura dos ambientes.
-- Oito NPCs cidadãos com nomes, funções, aparência diferenciada, animações de idle/caminhada, rotas com PathfindingService e interação de conversa por ProximityPrompt.
+- A versão anterior introduziu oito NPCs cidadãos com nomes, funções e conversa por ProximityPrompt.
 - Elementos urbanos adicionais: árvores, lixeiras, abrigo e painel de horários do terminal.
 - Quatro veículos estacionados como ambientação urbana.
-- Hatchback dirigível com carroceria detalhada, vidros, faróis, lanternas, retrovisores, para-choques e prompt para entrar no banco do motorista.
+- A versão anterior introduziu um Hatchback dirigível e garagem municipal.
 - Garagem municipal deslocada para um lote aberto, com cobertura, pilares, sinalização e plataforma de retirada.
 - Aluguel de veículo municipal por R$ 150, além da compra permanente, para permitir testar a condução sem exigir saldo inicial elevado.
 
 **Validação pendente:** o workflow de build Rojo é acionado automaticamente após cada commit. Ainda é necessário confirmar a conclusão do build e testar no Roblox Studio: colisão/abertura de portas, navegação dos NPCs, entrada/saída do veículo, dirigibilidade e posicionamento da garagem. O comportamento visual de NPCs usa animações padrão do Roblox; disponibilidade dessas animações e aparência final devem ser conferidas na experiência.
+
+
+## Fase 8 — população ativa e trânsito autônomo
+
+- População ampliada para 14 cidadãos com nomes, profissões, aparência individual, identificação e conversa contextual.
+- Criação de personagem com fallback R6 local: se a API de avatares não responder, os NPCs ainda são montados no servidor.
+- Rotina diária por horário: deslocamento entre casa, trabalho e lazer; pausas durante expediente e retorno para casa à noite.
+- Navegação por PathfindingService, animações de caminhada e idle, e estado de rotina registrado como atributo do NPC.
+- Novo serviço de trânsito com 16 carros autônomos em dois circuitos viários, com motoristas NPC visíveis, carrocerias, vidros, faróis e rodas.
+- Veículos de jogador agora usam força física para acelerar, desacelerar e esterçar, sem travar a velocidade vertical do chassi.
+- Catálogo do jogador ampliado: hatchback, sedan, picape e van; a garagem permite retirar cada veículo que o jogador possui.
+- HUD de direção informa aceleração, ré, esterçamento e freio quando o jogador ocupa o banco do motorista.
+- Fachadas ampliadas com frisos, cornijas, pilastras, janelas laterais e superiores, equipamentos de cobertura e marquises comerciais.
+
+**Validação ainda necessária no Roblox Studio:** a geração procedural e a lógica estão publicadas, mas a dirigibilidade, as colisões, a navegação real dos pedestres e a fluidez do trânsito precisam ser verificadas em execução. O trânsito autônomo segue circuitos de waypoints sobre as avenidas; não representa ainda um simulador completo de regras de trânsito, semáforos e ultrapassagens.
