@@ -13,6 +13,7 @@ local Service = {}
 local remote: RemoteFunction
 local busy: { [number]: boolean } = {}
 local reports: { [string]: any } = {}
+local requestTimes: { [number]: number } = {}
 local JAIL_POSITION = Vector3.new(-275, 3, -68)
 local ACTION_DISTANCE = 22
 
@@ -80,6 +81,9 @@ local function invoke(player: Player, action: any, payload: any)
   local profile = PlayerDataService.GetProfile(player)
   if not profile then return false, "Perfil indisponível.", nil end
   if busy[player.UserId] then return false, "Aguarde a operação anterior.", nil end
+  local now = os.clock()
+  if requestTimes[player.UserId] and now - requestTimes[player.UserId] < 0.65 then return false, "Aguarde antes de enviar outra solicitação.", nil end
+  requestTimes[player.UserId] = now
   busy[player.UserId] = true
   local success, message = false, "Ação inválida."
   local ok, err = pcall(function()
@@ -225,6 +229,6 @@ function Service.Initialize()
       end
     end
   end)
-  Players.PlayerRemoving:Connect(function(player) busy[player.UserId] = nil end)
+  Players.PlayerRemoving:Connect(function(player) busy[player.UserId] = nil; requestTimes[player.UserId] = nil end)
 end
 return Service
