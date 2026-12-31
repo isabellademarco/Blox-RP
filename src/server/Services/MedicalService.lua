@@ -20,7 +20,7 @@ end
 
 local function authorized(player: Player): boolean
   local profile = PlayerDataService.GetProfile(player)
-  return profile ~= nil and (profile.job == "Medico" or profile.job == "Bombeiro")
+  return profile ~= nil and profile.institutionApproved == true and (profile.job == "Medico" or profile.job == "Bombeiro")
 end
 
 local function snapshot(player: Player)
