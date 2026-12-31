@@ -22,7 +22,8 @@ Jogo multiplayer de mundo aberto para Roblox, ambientado na cidade fictícia bra
     │       ├── CameraController.lua
     │       ├── CharacterCreationController.lua
     │       ├── EconomyController.lua
-    │       └── MovementController.lua
+    │       ├── MovementController.lua
+    │       └── VehicleController.lua
     ├── server
     │   ├── Bootstrap.server.lua
     │   ├── Services
@@ -30,7 +31,8 @@ Jogo multiplayer de mundo aberto para Roblox, ambientado na cidade fictícia bra
     │   │   ├── EconomyService.lua
     │   │   ├── EnvironmentService.lua
     │   │   ├── PlayerDataService.lua
-    │   │   └── SpawnService.lua
+    │   │   ├── SpawnService.lua
+    │   │   └── VehicleService.lua
     │   └── World
     │       ├── CityBuilder.lua
     │       └── CityLayout.lua
@@ -38,7 +40,8 @@ Jogo multiplayer de mundo aberto para Roblox, ambientado na cidade fictícia bra
         ├── Constants.lua
         ├── EconomyCatalog.lua
         ├── OutlandConfig.lua
-        └── Types.lua
+        ├── Types.lua
+        └── VehicleCatalog.lua
 ```
 
 ## Instalação e execução
