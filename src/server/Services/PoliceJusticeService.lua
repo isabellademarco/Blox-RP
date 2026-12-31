@@ -16,6 +16,7 @@ local reports: { [string]: any } = {}
 local requestTimes: { [number]: number } = {}
 local JAIL_POSITION = Vector3.new(-275, 3, -68)
 local ACTION_DISTANCE = 22
+local POLICE_RANKS = { Soldado = true, Cabo = true, Sargento = true, Tenente = true, Capitao = true, Comandante = true }
 
 local function isAdmin(player: Player): boolean
   return table.find(Config.InstitutionAdminUserIds, player.UserId) ~= nil
@@ -71,7 +72,7 @@ local function snapshot(player: Player)
     end
   end
   return {
-    job = profile.job, jailUntil = profile.jailUntil or 0,
+    job = profile.job, rank = profile.policeRank or "Sem patente", jailUntil = profile.jailUntil or 0,
     medicalRecords = profile.medicalRecords or {},
     records = profile.legalRecords or {}, nearby = if canInspect then nearby else {}, reports = reportList,
     policeAuthorized = profile.job == "Policia",
@@ -94,26 +95,39 @@ local function invoke(player: Player, action: any, payload: any)
     if action == "snapshot" then success, message = true, "Dados atualizados."
     elseif action == "appoint" then
       if not isAdmin(player) then message = "Você não possui autorização para nomeações."; return end
-      local targetId, role = payload.targetUserId, payload.role
+      local targetId, role, rank = payload.targetUserId, payload.role, payload.rank
       if typeof(targetId) ~= "number" or typeof(role) ~= "string" or Catalog.InstitutionalJobs[role] ~= true then message = "Nomeação inválida."; return end
+      if role == "Policia" and (typeof(rank) ~= "string" or POLICE_RANKS[rank] ~= true) then message = "Patente policial inválida."; return end
       local target = Players:GetPlayerByUserId(targetId)
       local targetProfile = if target then PlayerDataService.GetProfile(target) else nil
       if not target or not targetProfile then message = "Jogador não encontrado neste servidor."; return end
       if busy[target.UserId] then message = "Jogador está realizando outra operação."; return end
       busy[target.UserId] = true
-      local oldJob = targetProfile.job
+      local oldJob, oldRank = targetProfile.job, targetProfile.policeRank
       local oldRecords = table.clone(targetProfile.legalRecords or {})
       targetProfile.job = role
+      targetProfile.policeRank = if role == "Policia" then rank else "Sem patente"
       addRecord(targetProfile, "Nomeação", "Cargo institucional: " .. Catalog.Jobs[role].name)
       if PlayerDataService.Save(target) then
         target:SetAttribute("OutlandJob", role)
+        target:SetAttribute("OutlandPoliceRank", targetProfile.policeRank)
+        target:SetAttribute("OutlandInstitutionBadge", "NE-" .. tostring(target.UserId))
         success, message = true, "Nomeação institucional concluída."
       else
-        targetProfile.job = oldJob
+        targetProfile.job, targetProfile.policeRank = oldJob, oldRank
         targetProfile.legalRecords = oldRecords
         message = "Falha ao salvar nomeação."
       end
       busy[target.UserId] = nil
+    elseif action == "broadcast" then
+      if profile.job ~= "Policia" and profile.job ~= "AdministracaoPublica" then message = "Comunicação restrita às instituições autorizadas."; return end
+      local content = payload.message
+      if typeof(content) ~= "string" or #content < 4 or #content > 120 then message = "Mensagem institucional inválida."; return end
+      local event = ReplicatedStorage:FindFirstChild("InstitutionBroadcast")
+      if event and event:IsA("RemoteEvent") then
+        event:FireAllClients(profile.job, player:GetAttribute("CharacterName") or player.Name, string.sub(content, 1, 120))
+        success, message = true, "Comunicado institucional enviado."
+      else message = "Canal institucional indisponível." end
     elseif action == "fine" then
       if profile.job ~= "Policia" then message = "Apenas policiais podem aplicar multas." ; return end
       local targetId, amount, reason = payload.targetUserId, payload.amount, payload.reason
@@ -206,6 +220,8 @@ function Service.Initialize()
   local folder = ReplicatedStorage:FindFirstChild("OutlandRemotes") or Instance.new("Folder")
   folder.Name = "OutlandRemotes"; folder.Parent = ReplicatedStorage
   remote = Instance.new("RemoteFunction"); remote.Name = "InstitutionAction"; remote.Parent = folder
+  local broadcast = folder:FindFirstChild("InstitutionBroadcast")
+  if not broadcast then broadcast = Instance.new("RemoteEvent"); broadcast.Name = "InstitutionBroadcast"; broadcast.Parent = folder end
   remote.OnServerInvoke = invoke
   local jail = Instance.new("Part")
   jail.Name = "Pátio de custódia - Delegacia Central"; jail.Size = Vector3.new(28, 1, 22)
