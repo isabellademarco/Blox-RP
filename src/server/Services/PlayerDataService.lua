@@ -12,6 +12,7 @@ type Profile = {
   version: number, cash: number, bank: number, experience: number, reputation: number,
   job: string, inventory: { [string]: number }, ownedVehicles: { string },
   ownedProperties: { string }, createdAt: number, lastSeen: number,
+  character: { id: string, firstName: string, lastName: string, skinTone: number, outfit: number, createdAt: number }?,
 }
 
 local profiles: { [number]: Profile } = {}
@@ -32,6 +33,9 @@ local function valid(value: any): boolean
     and typeof(value.job) == "string" and typeof(value.inventory) == "table"
     and typeof(value.ownedVehicles) == "table" and typeof(value.ownedProperties) == "table"
     and typeof(value.createdAt) == "number"
+    and (value.character == nil or (typeof(value.character) == "table" and typeof(value.character.id) == "string"
+      and typeof(value.character.firstName) == "string" and typeof(value.character.lastName) == "string"
+      and typeof(value.character.skinTone) == "number" and typeof(value.character.outfit) == "number"))
 end
 
 local function publish(player: Player, profile: Profile)
