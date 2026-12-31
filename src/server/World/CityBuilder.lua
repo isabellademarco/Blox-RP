@@ -411,6 +411,7 @@ local function buildTreesAndProps(parent: Instance)
   for index, position in treePositions do
     local trunk = makePart(folder, "Tronco de árvore", Vector3.new(2, 9, 2), position + Vector3.new(0, 4.5, 0), Color3.fromRGB(92, 68, 48), Enum.Material.Wood)
     trunk.Shape = Enum.PartType.Cylinder
+    trunk.CFrame = CFrame.new(trunk.Position) * CFrame.Angles(0, 0, math.rad(90))
     local crown = makePart(folder, "Copa de árvore", Vector3.new(11, 12, 11), position + Vector3.new(0, 11, 0), index % 2 == 0 and Color3.fromRGB(62, 103, 66) or Color3.fromRGB(75, 113, 70), Enum.Material.Grass)
     crown.Shape = Enum.PartType.Ball
     crown.CanCollide = false
