@@ -1,6 +1,7 @@
 --!strict
 
 local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Services = script.Parent
 local PlayerDataService = require(Services:WaitForChild("PlayerDataService"))
@@ -29,8 +30,20 @@ local SKIN_TONES: { [number]: Color3 } = {
 local function cleanName(value: any): string?
   if typeof(value) ~= "string" then return nil end
   local cleaned = string.gsub(value, "^%s*(.-)%s*$", "%1")
-  if #cleaned < 2 or #cleaned > 18 then return nil end
-  if not string.match(cleaned, "^[%aÀ-ÿ][%aÀ-ÿ '%-]*$") then return nil end
+  local length = utf8.len(cleaned)
+  if length == nil or length < 2 or length > 18 then return nil end
+  local firstIsLetter = false
+  local index = 0
+  for _, codepoint in utf8.codes(cleaned) do
+    index += 1
+    local isLetter = (codepoint >= 65 and codepoint <= 90)
+      or (codepoint >= 97 and codepoint <= 122)
+      or (codepoint >= 192 and codepoint <= 687)
+    local allowedPunctuation = codepoint == 32 or codepoint == 39 or codepoint == 45
+    if not isLetter and not allowedPunctuation then return nil end
+    if index == 1 then firstIsLetter = isLetter end
+  end
+  if not firstIsLetter then return nil end
   return cleaned
 end
 
@@ -95,7 +108,7 @@ function CharacterService.Initialize()
       return false, "Roupa inválida."
     end
     local data: CharacterData = {
-      id = string.format("OUT-%d-%06d", player.UserId, math.random(0, 999999)),
+      id = "OUT-" .. string.gsub(HttpService:GenerateGUID(false), "%-", ""),
       firstName = first,
       lastName = last,
       skinTone = skinTone,
