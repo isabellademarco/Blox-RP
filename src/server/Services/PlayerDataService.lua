@@ -14,6 +14,7 @@ type Profile = {
   ownedProperties: { string }, createdAt: number, lastSeen: number,
   character: { id: string, firstName: string, lastName: string, skinTone: number, outfit: number, createdAt: number }?,
   transactions: { any }?, vehicleFuel: { [string]: number }?,
+  legalRecords: { any }?, jailUntil: number?, medicalDowned: boolean?, medicalInjuries: number?,
 }
 
 local profiles: { [number]: Profile } = {}
@@ -23,7 +24,7 @@ local Service = {}
 local function defaultProfile(): Profile
   local now = os.time()
   return { version = Config.DataVersion, cash = 500, bank = 0, experience = 0, reputation = 0,
-    job = Constants.DefaultJob, inventory = {}, ownedVehicles = {}, ownedProperties = {}, createdAt = now, lastSeen = now, vehicleFuel = {} }
+    job = Constants.DefaultJob, inventory = {}, ownedVehicles = {}, ownedProperties = {}, createdAt = now, lastSeen = now, vehicleFuel = {}, legalRecords = {}, jailUntil = 0, medicalDowned = false, medicalInjuries = 0 }
 end
 
 local function normalizeTransactions(value: any): { any }
@@ -58,6 +59,10 @@ local function valid(value: any): boolean
       end
       return true
     end)()
+    and (value.jailUntil == nil or (typeof(value.jailUntil) == "number" and value.jailUntil >= 0))
+    and (value.medicalDowned == nil or typeof(value.medicalDowned) == "boolean")
+    and (value.medicalInjuries == nil or (typeof(value.medicalInjuries) == "number" and value.medicalInjuries >= 0 and value.medicalInjuries <= 100))
+    and (value.legalRecords == nil or (typeof(value.legalRecords) == "table" and (function() for _, entry in value.legalRecords do if typeof(entry) ~= "table" or typeof(entry.kind) ~= "string" or typeof(entry.detail) ~= "string" or typeof(entry.at) ~= "number" then return false end end; return true end)()))
     and (value.vehicleFuel == nil or (typeof(value.vehicleFuel) == "table" and (function() for id, amount in value.vehicleFuel do if typeof(id) ~= "string" or typeof(amount) ~= "number" or amount < 0 or amount > 100 then return false end end; return true end)()))
     and (value.character == nil or (typeof(value.character) == "table" and typeof(value.character.id) == "string"
       and typeof(value.character.firstName) == "string" and typeof(value.character.lastName) == "string"
@@ -93,6 +98,10 @@ function Service.Load(player: Player): boolean
       if player.Parent ~= Players then return false end
       profile.transactions = normalizeTransactions(profile.transactions)
       profile.vehicleFuel = if typeof(profile.vehicleFuel) == "table" then profile.vehicleFuel else {}
+      profile.legalRecords = if typeof(profile.legalRecords) == "table" then profile.legalRecords else {}
+      profile.jailUntil = if typeof(profile.jailUntil) == "number" then profile.jailUntil else 0
+      profile.medicalDowned = profile.medicalDowned == true
+      profile.medicalInjuries = if typeof(profile.medicalInjuries) == "number" then math.clamp(profile.medicalInjuries, 0, 100) else 0
       profile.lastSeen = os.time()
       profiles[player.UserId] = profile
       publish(player, profile)
