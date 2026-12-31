@@ -48,7 +48,14 @@ local function applyCharacter(player: Player, character: Model)
   bodyColors.RightArmColor3 = bodyColors.HeadColor3
   bodyColors.LeftLegColor3 = bodyColors.HeadColor3
   bodyColors.RightLegColor3 = bodyColors.HeadColor3
-  bodyColors.TorsoColor3 = bodyColors.HeadColor3
+  local outfitColors = {
+    [1] = Color3.fromRGB(75, 83, 78),
+    [2] = Color3.fromRGB(45, 75, 105),
+    [3] = Color3.fromRGB(104, 79, 55),
+  }
+  bodyColors.TorsoColor3 = outfitColors[data.outfit] or outfitColors[1]
+  bodyColors.LeftLegColor3 = Color3.fromRGB(42, 47, 49)
+  bodyColors.RightLegColor3 = Color3.fromRGB(42, 47, 49)
   bodyColors.Parent = character
 end
 
@@ -61,8 +68,10 @@ function CharacterService.Initialize()
   local folder = ReplicatedStorage:FindFirstChild("OutlandRemotes") or Instance.new("Folder")
   folder.Name = "OutlandRemotes"
   folder.Parent = ReplicatedStorage
-  remoteFunction = folder:FindFirstChild("CreateCharacter") as RemoteFunction
-  if not remoteFunction then
+  local existing = folder:FindFirstChild("CreateCharacter")
+  if existing and existing:IsA("RemoteFunction") then
+    remoteFunction = existing
+  else
     remoteFunction = Instance.new("RemoteFunction")
     remoteFunction.Name = "CreateCharacter"
     remoteFunction.Parent = folder
