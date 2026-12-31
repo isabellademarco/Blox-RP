@@ -27,7 +27,7 @@ local function snapshot(player: Player)
   if not profile then return nil end
   local targets = {}
   for _, target in Players:GetPlayers() do
-    if target ~= player and rootOf(player) and rootOf(target) and (rootOf(player) :: BasePart).Position:FuzzyEq((rootOf(target) :: BasePart).Position, 70) then
+    if target ~= player and rootOf(player) and rootOf(target) and ((rootOf(player) :: BasePart).Position - (rootOf(target) :: BasePart).Position).Magnitude <= 70 then
       local humanoid = target.Character and target.Character:FindFirstChildOfClass("Humanoid")
       table.insert(targets, { userId = target.UserId, name = target:GetAttribute("CharacterName") or target.Name,
         health = if humanoid then math.floor(humanoid.Health) else 0, downed = target:GetAttribute("OutlandDowned") == true })
@@ -45,7 +45,7 @@ local function setDowned(player: Player, character: Model, value: boolean)
     humanoid.WalkSpeed = 0
     humanoid.JumpPower = 0
     humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
-    humanoid.Health = math.max(1, humanoid.Health)
+    humanoid.Health = math.max(20, humanoid.Health)
   else
     humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, true)
     humanoid.WalkSpeed = 16
@@ -98,6 +98,7 @@ local function invoke(player: Player, action: any, payload: any)
       if busy[target.UserId] then message = "Paciente está em outro atendimento."; return end
       busy[target.UserId] = true
       local oldDowned, oldInjuries = targetProfile.medicalDowned, targetProfile.medicalInjuries
+      local oldRecords = table.clone(targetProfile.medicalRecords or {})
       if action == "revive" then
         targetProfile.medicalDowned = false
         targetProfile.medicalInjuries = math.max(0, (targetProfile.medicalInjuries or 1) - 1)
@@ -106,10 +107,14 @@ local function invoke(player: Player, action: any, payload: any)
         targetProfile.medicalInjuries = math.max(0, (targetProfile.medicalInjuries or 0) - 1)
         humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + 40)
       end
+      targetProfile.medicalRecords = targetProfile.medicalRecords or {}
+      table.insert(targetProfile.medicalRecords, 1, { kind = action == "revive" and "Reanimação" or "Atendimento", detail = "Atendimento por " .. (player:GetAttribute("CharacterName") or player.Name), at = os.time() })
+      while #targetProfile.medicalRecords > 30 do table.remove(targetProfile.medicalRecords) end
       if PlayerDataService.Save(target) then
         success, message = true, if action == "revive" then "Paciente reanimado." else "Atendimento realizado."
       else
         targetProfile.medicalDowned, targetProfile.medicalInjuries = oldDowned, oldInjuries
+        targetProfile.medicalRecords = oldRecords
         if action == "revive" then setDowned(target, character, true) end
         message = "Falha ao salvar atendimento; estado restaurado."
       end
@@ -125,7 +130,7 @@ local function invoke(player: Player, action: any, payload: any)
       profile.medicalInjuries = 0
       humanoid.Health = humanoid.MaxHealth
       if PlayerDataService.Save(player) then success, message = true, "Alta médica registrada."
-      else profile.medicalInjuries = oldInjuries; message = "Não foi possível registrar o atendimento." end
+      else profile.medicalInjuries = oldInjuries; profile.medicalRecords = oldRecords; message = "Não foi possível registrar o atendimento." end
     else message = "Ação não reconhecida." end
   end)
   if not ok then warn("[OUTLAND][MEDICAL]", err); success, message = false, "Falha interna." end
