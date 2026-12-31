@@ -31,14 +31,17 @@ Jogo multiplayer de mundo aberto para Roblox, ambientado na cidade fictícia bra
     │   │   ├── CharacterService.lua
     │   │   ├── EconomyService.lua
     │   │   ├── EnvironmentService.lua
+    │   │   ├── FireRescueService.lua
     │   │   ├── MedicalService.lua
+    │   │   ├── NPCService.lua
     │   │   ├── PlayerDataService.lua
     │   │   ├── PoliceJusticeService.lua
     │   │   ├── SpawnService.lua
     │   │   └── VehicleService.lua
     │   └── World
     │       ├── CityBuilder.lua
-    │       └── CityLayout.lua
+    │       ├── CityLayout.lua
+    │       └── WorldBootstrap.server.lua
     └── shared
         ├── Constants.lua
         ├── EconomyCatalog.lua
