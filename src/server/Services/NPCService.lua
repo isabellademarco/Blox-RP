@@ -187,11 +187,7 @@ local function createNPC(parent: Instance, definition: NPCDefinition, index: num
   humanoid.MaxHealth = 100
   humanoid.Health = 100
   model:PivotTo(CFrame.new(ROUTE[(index - 1) % #ROUTE + 1] + Vector3.new((index % 3) * 2, 3, (index % 2) * 2)))
-  for _, descendant in model:GetDescendants() do
-    if descendant:IsA("BasePart") then
-      descendant:SetNetworkOwner(nil)
-    end
-  end
+  pcall(function() root:SetNetworkOwner(nil) end)
   addNameplate(model, head, definition)
   animate(humanoid)
   task.spawn(followRoute, model, humanoid, Vector3.new((index % 3) * 2, 0, (index % 2) * 2))
