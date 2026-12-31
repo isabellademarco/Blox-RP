@@ -568,9 +568,21 @@ function CityBuilder.Build(): Model
   local buildings = Instance.new("Folder")
   buildings.Name = "02 - Edificações e estabelecimentos"
   buildings.Parent = world
+  local builtBuildings = 0
   for _, definition in Layout do
-    buildBuilding(buildings, definition)
+    local ok, err = xpcall(function()
+      buildBuilding(buildings, definition)
+    end, debug.traceback)
+    if ok then
+      builtBuildings += 1
+    else
+      warn(string.format("[OUTLAND][WORLD][BUILDING] Falha em %s: %s", definition.name, tostring(err)))
+    end
   end
+  if builtBuildings == 0 then
+    error("Nenhuma edificação pôde ser construída; consulte os erros [BUILDING] acima.")
+  end
+  print(string.format("[OUTLAND][WORLD] Edificações construídas: %d/%d.", builtBuildings, #Layout))
 
   local landmarks = Instance.new("Folder")
   landmarks.Name = "03 - Pontos de interesse"
