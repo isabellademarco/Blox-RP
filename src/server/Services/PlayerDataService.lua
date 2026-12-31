@@ -13,6 +13,7 @@ type Profile = {
   job: string, inventory: { [string]: number }, ownedVehicles: { string },
   ownedProperties: { string }, createdAt: number, lastSeen: number,
   character: { id: string, firstName: string, lastName: string, skinTone: number, outfit: number, createdAt: number }?,
+  transactions: { any }?,
 }
 
 local profiles: { [number]: Profile } = {}
@@ -65,7 +66,7 @@ function Service.Load(player: Player): boolean
         return false
       end
       if player.Parent ~= Players then return false end
-      profile.lastSeen = os.time()
+      profile.transactions = if typeof(profile.transactions) == "table" then profile.transactions else {}\n      profile.lastSeen = os.time()
       profiles[player.UserId] = profile
       publish(player, profile)
       return true
