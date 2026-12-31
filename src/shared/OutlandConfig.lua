@@ -8,6 +8,8 @@ local Config = {
   Movement = { WalkSpeed = 16, SprintSpeed = 24, CrouchSpeed = 8, JumpPower = 50, CameraMinZoom = 5, CameraMaxZoom = 18 },
   Camera = { ToggleKey = Enum.KeyCode.V, ThirdPersonZoom = 10 },
   Persistence = { SaveIntervalSeconds = 120, MaxRetries = 3, RetryDelaySeconds = 2 },
+  -- Preencha com UserIds confiáveis antes de habilitar nomeações institucionais.
+  InstitutionAdminUserIds = {},
 }
 
 return table.freeze(Config)
