@@ -374,6 +374,101 @@ local function addBuildingFinish(model: Model, definition: any)
   end
 end
 
+local function addFacadeUpgrade(model: Model, definition: any)
+  local p, s = definition.position, definition.size
+  local hx, hz = s.X/2, s.Z/2
+  local facadeZ = -hz - 1.65
+  local accent = if definition.kind == "HOSPITAL" then Color3.fromRGB(42,133,139)
+    elseif definition.kind == "POLÍCIA" then Color3.fromRGB(35,68,105)
+    elseif definition.kind == "SUPERMERCADO" then Color3.fromRGB(173,55,48)
+    elseif definition.kind == "MORADIA" then Color3.fromRGB(143,111,77)
+    elseif definition.kind == "RESTAURANTE" then Color3.fromRGB(151,83,51)
+    elseif definition.kind == "COMBUSTÍVEL" then Color3.fromRGB(187,59,47)
+    else Color3.fromRGB(74,93,91)
+  local glassColor = Color3.fromRGB(65,112,132)
+  local function part(name: string, size: Vector3, offset: Vector3, color: Color3, material: Enum.Material, transparency: number?)
+    local item = makePart(model, name, size, p + offset, color, material, transparency)
+    item.CanCollide = false
+    item.CanTouch = false
+    item.CanQuery = false
+    return item
+  end
+  local function window(name: string, x: number, y: number, w: number, h: number)
+    part(name .. " - vidro", Vector3.new(w,h,0.22), Vector3.new(x,y,facadeZ), glassColor, Enum.Material.Glass, 0.18)
+    local t = 0.42
+    part(name .. " - moldura superior", Vector3.new(w+t*2,t,0.48), Vector3.new(x,y+h/2+t/2,facadeZ-0.16), accent, Enum.Material.Metal)
+    part(name .. " - moldura inferior", Vector3.new(w+t*2,t,0.48), Vector3.new(x,y-h/2-t/2,facadeZ-0.16), accent, Enum.Material.Metal)
+    part(name .. " - moldura esquerda", Vector3.new(t,h,0.48), Vector3.new(x-w/2-t/2,y,facadeZ-0.16), accent, Enum.Material.Metal)
+    part(name .. " - moldura direita", Vector3.new(t,h,0.48), Vector3.new(x+w/2+t/2,y,facadeZ-0.16), accent, Enum.Material.Metal)
+    part(name .. " - divisória", Vector3.new(0.18,h,0.28), Vector3.new(x,y,facadeZ-0.2), Color3.fromRGB(43,55,57), Enum.Material.Metal)
+    part(name .. " - peitoril", Vector3.new(w+1.3,0.38,0.85), Vector3.new(x,y-h/2-0.5,facadeZ-0.28), Color3.fromRGB(105,107,99), Enum.Material.Concrete)
+  end
+
+  -- Vãos envidraçados com caixilhos vazados, em vez de placas sólidas sobre o vidro.
+  local floors = math.max(1, definition.floors or 1)
+  local columns = if s.X > 70 then 4 else 3
+  local windowWidth = math.min(9, (s.X-18)/columns - 3)
+  for floorIndex=1,floors do
+    local y = if floors == 1 then math.max(12,s.Y*0.62) else (floorIndex-0.5)*(s.Y/floors)+1
+    for col=1,columns do
+      local x = (col-(columns+1)/2) * (s.X/(columns+0.5))
+      local h = if definition.kind == "MORADIA" then 7 else 6.5
+      window("Esquadria de fachada " .. floorIndex .. "-" .. col,x,y,windowWidth,h)
+    end
+  end
+
+  -- Pavimento térreo comercial: vitrines amplas, acesso destacado e marquise real.
+  if floors == 1 then
+    for _, x in {-s.X*0.29,s.X*0.29} do
+      part("Vitrine ampla",Vector3.new(math.min(15,s.X*0.27),8,0.25),Vector3.new(x,7.5,facadeZ-0.04),Color3.fromRGB(72,128,145),Enum.Material.Glass,0.2)
+    end
+    part("Marquise frontal",Vector3.new(math.min(s.X-8,48),0.8,5.5),Vector3.new(0,13,-hz-4.0),accent,Enum.Material.Metal)
+    part("Testeira da marquise",Vector3.new(math.min(s.X-10,44),1.5,0.6),Vector3.new(0,12.0,-hz-6.55),Color3.fromRGB(35,44,44),Enum.Material.Metal)
+  end
+
+  -- Varandas com laje, guarda-corpo e montantes para dar volume ao residencial.
+  if definition.kind == "MORADIA" then
+    for floorIndex=1,floors do
+      local y = floorIndex*(s.Y/floors)-1
+      part("Laje da varanda " .. floorIndex,Vector3.new(s.X-14,0.8,3.4),Vector3.new(0,y,-hz-3.1),Color3.fromRGB(143,137,124),Enum.Material.Concrete)
+      part("Guarda-corpo de varanda " .. floorIndex,Vector3.new(s.X-16,1.25,0.18),Vector3.new(0,y+1,-hz-4.7),Color3.fromRGB(55,65,65),Enum.Material.Metal)
+      for _, x in {-hx+9,hx-9} do
+        part("Montante de varanda",Vector3.new(0.22,1.5,0.22),Vector3.new(x,y+1,-hz-4.7),Color3.fromRGB(55,65,65),Enum.Material.Metal)
+      end
+    end
+  end
+
+  -- Cobertura com platibanda, volume técnico e reservatório, quebrando a silhueta cúbica.
+  local roofY = s.Y + 2.1
+  part("Platibanda frontal",Vector3.new(s.X+1,2.8,0.8),Vector3.new(0,s.Y+2,-hz+0.3),accent,Enum.Material.Concrete)
+  part("Platibanda posterior",Vector3.new(s.X+1,2.8,0.8),Vector3.new(0,s.Y+2,hz-0.3),accent,Enum.Material.Concrete)
+  part("Platibanda lateral esquerda",Vector3.new(0.8,2.8,s.Z),Vector3.new(-hx+0.3,s.Y+2,0),accent,Enum.Material.Concrete)
+  part("Platibanda lateral direita",Vector3.new(0.8,2.8,s.Z),Vector3.new(hx-0.3,s.Y+2,0),accent,Enum.Material.Concrete)
+  part("Casa de máquinas elevada",Vector3.new(math.min(18,s.X*0.3),5,math.min(14,s.Z*0.3)),Vector3.new(hx-12,roofY+2.5,hz-10),Color3.fromRGB(93,101,99),Enum.Material.Metal)
+  local tank = part("Caixa d'água",Vector3.new(6,6,6),Vector3.new(-hx+9,roofY+3,hz-9),Color3.fromRGB(117,128,125),Enum.Material.Metal)
+  tank.Shape = Enum.PartType.Cylinder
+  tank.CFrame = CFrame.new(tank.Position) * CFrame.Angles(0,0,math.rad(90))
+  part("Painel de identidade da fachada",Vector3.new(math.min(s.X-14,42),3.2,0.55),Vector3.new(0,s.Y*0.86,facadeZ-0.35),accent,Enum.Material.Metal)
+  if definition.kind == "HOSPITAL" then
+    part("Letreiro de emergência",Vector3.new(22,2.2,0.55),Vector3.new(0,15,facadeZ-0.5),Color3.fromRGB(180,46,45),Enum.Material.Neon)
+    part("Marquise da entrada hospitalar",Vector3.new(30,1.1,8),Vector3.new(0,12,-hz-5),Color3.fromRGB(225,228,218),Enum.Material.Metal)
+    for _, x in {-13,13} do part("Pilar da entrada hospitalar",Vector3.new(0.9,11,0.9),Vector3.new(x,5.5,-hz-8),accent,Enum.Material.Concrete) end
+  elseif definition.kind == "POLÍCIA" then
+    part("Faixa azul institucional",Vector3.new(s.X-8,2.3,0.6),Vector3.new(0,18,facadeZ-0.45),Color3.fromRGB(32,63,103),Enum.Material.Metal)
+    part("Torre de observação",Vector3.new(12,11,12),Vector3.new(hx-8,s.Y+7,hz-8),Color3.fromRGB(105,119,124),Enum.Material.Concrete)
+  elseif definition.kind == "PREFEITURA" then
+    for _, x in {-hx+10,-hx/2,0,hx/2,hx-10} do
+      part("Coluna monumental",Vector3.new(1.8,18,1.8),Vector3.new(x,9,-hz-2.4),Color3.fromRGB(205,203,189),Enum.Material.Marble)
+    end
+    part("Frontão monumental",Vector3.new(s.X-8,3,2),Vector3.new(0,19,-hz-2.4),accent,Enum.Material.Marble)
+  elseif definition.kind == "SUPERMERCADO" then
+    part("Painel vermelho do mercado",Vector3.new(s.X-10,4,0.8),Vector3.new(0,s.Y-5,facadeZ-0.4),Color3.fromRGB(172,55,49),Enum.Material.Metal)
+  elseif definition.kind == "RESTAURANTE" then
+    part("Pérgola do restaurante",Vector3.new(s.X-16,0.6,8),Vector3.new(0,13,-hz-6),Color3.fromRGB(105,67,47),Enum.Material.Wood)
+    for _, x in {-hx+10,hx-10} do part("Pilar da pérgola",Vector3.new(0.6,10,0.6),Vector3.new(x,5,-hz-8),accent,Enum.Material.Wood) end
+  end
+end
+
 local function buildBuilding(parent: Instance, definition: any)
   local height = definition.size.Y
   local position = definition.position
@@ -446,6 +541,7 @@ local function buildBuilding(parent: Instance, definition: any)
   addSign(model, invisibleReference, definition.name, definition.kind)
   addArchitecturalDetails(model, definition)
   addBuildingFinish(model, definition)
+  addFacadeUpgrade(model, definition)
   addInteriorFurniture(model, definition)
 
   -- A iluminação interna dá leitura de espaço e ajuda na exploração noturna.
