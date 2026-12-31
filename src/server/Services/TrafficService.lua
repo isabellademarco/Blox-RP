@@ -151,6 +151,7 @@ function TrafficService.Initialize()
   local world=Workspace:WaitForChild("OUTLAND_World",90)
   if not world then
     warn("[OUTLAND][TRAFFIC][FATAL] Mapa não carregado; trânsito não iniciado.")
+    started=false
     return
   end
   local folder=world:FindFirstChild("07 - Trânsito autônomo") or Instance.new("Folder")
@@ -160,12 +161,12 @@ function TrafficService.Initialize()
   local driverCount=0
   for direction,route in routes do
     local cumulative,total=buildPath(route)
-    for i=1,5 do
+    for i=1,8 do
       local index=(direction-1)*5+i
       local model=createCar(folder,index)
-      local speed=14+(i%3)*2
-      local progress=((i-1)/5)*total
-      if direction==2 then progress=((i-1)/5)*total end
+      local speed=16+(i%4)*2
+      local progress=((i-1)/8)*total
+      if direction==2 then progress=((i-1)/8)*total end
       table.insert(cars,{model=model,route=route,cumulative=cumulative,totalLength=total,progress=progress,speed=speed})
       driverCount+=1
     end
