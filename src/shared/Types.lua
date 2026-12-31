@@ -12,6 +12,7 @@ export type PlayerProfile = {
   ownedProperties: { string },
   createdAt: number,
   lastSeen: number,
+  character: { id: string, firstName: string, lastName: string, skinTone: number, outfit: number, createdAt: number }?,
 }
 
 return {}
