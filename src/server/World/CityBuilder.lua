@@ -413,7 +413,9 @@ local function addFacadeUpgrade(model: Model, definition: any)
     for col=1,columns do
       local x = (col-(columns+1)/2) * (s.X/(columns+0.5))
       local h = if definition.kind == "MORADIA" then 7 else 6.5
-      window("Esquadria de fachada " .. floorIndex .. "-" .. col,x,y,windowWidth,h)
+      if not (floorIndex == 1 and col == math.ceil(columns/2)) then
+        window("Esquadria de fachada " .. floorIndex .. "-" .. col,x,y,windowWidth,h)
+      end
     end
   end
 
