@@ -12,6 +12,7 @@ local MedicalService = require(Services:WaitForChild("MedicalService"))
 local FireRescueService = require(Services:WaitForChild("FireRescueService"))
 local SpawnService = require(Services:WaitForChild("SpawnService"))
 local NPCService = require(Services:WaitForChild("NPCService"))
+local TrafficService = require(Services:WaitForChild("TrafficService"))
 local EnvironmentService = require(Services:WaitForChild("EnvironmentService"))
 
 Players.CharacterAutoLoads = false
@@ -26,6 +27,7 @@ PoliceJusticeService.Initialize()
 MedicalService.Initialize()
 FireRescueService.Initialize()
 task.spawn(NPCService.Initialize)
+task.spawn(TrafficService.Initialize)
 
 local function onPlayerAdded(player: Player)
   if not PlayerDataService.Load(player) then
