@@ -40,7 +40,6 @@ type TrafficVehicle = {
 }
 
 local vehicles: {TrafficVehicle} = {}
-local random = Random.new()
 
 local SKINS = {
   Color3.fromRGB(239,190,153), Color3.fromRGB(205,151,112),
@@ -199,7 +198,7 @@ local function createVehicle(parent: Instance, index: number, vehicleClass: stri
 
   if vehicleClass == "Motocicleta" then
     makePart(model, "Tanque", Vector3.new(1.6,0.8,1.8), Vector3.new(0,2.7,-0.2), color, Enum.Material.Metal, nil, chassis)
-    makePart(model, "Assento", Vector3.new(1.3,0.35,1.8), Vector3.new(0,2.9,1.1), Color3.fromRGB(30,31,32), Enum.Material.Leather, nil, chassis)
+    makePart(model, "Assento", Vector3.new(1.3,0.35,1.8), Vector3.new(0,2.9,1.1), Color3.fromRGB(30,31,32), Enum.Material.Fabric, nil, chassis)
     for _, z in {-2.35,2.35} do
       local wheel = makePart(model, "Pneu", Vector3.new(0.65,1.25,1.25), Vector3.new(0,0.85,z), Color3.fromRGB(22,24,25), Enum.Material.Rubber, nil, chassis)
       wheel.Shape = Enum.PartType.Cylinder
@@ -281,8 +280,12 @@ local function createVehicle(parent: Instance, index: number, vehicleClass: stri
       vehicle.driver = nil
       vehicle.driverHumanoid = nil
     end)
-    task.delay(0.25, function()
-      if seat.Parent and playerHumanoid.Parent and seat.Occupant == nil then
+    task.spawn(function()
+      local deadline = os.clock() + 2.5
+      while seat.Parent and playerHumanoid.Parent and playerHumanoid.Health > 0 and seat.Occupant ~= nil and os.clock() < deadline do
+        task.wait(0.1)
+      end
+      if seat.Parent and playerHumanoid.Parent and playerHumanoid.Health > 0 and seat.Occupant == nil then
         seat:Sit(playerHumanoid)
         pcall(function() chassis:SetNetworkOwner(player) end)
       end
