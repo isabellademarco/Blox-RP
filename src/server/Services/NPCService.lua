@@ -25,12 +25,24 @@ local DEFINITIONS: { NPCDefinition } = {
   { name = "Ana Clara", role = "Moradora", shirtColor = Color3.fromRGB(176, 103, 128), skinColor = Color3.fromRGB(244, 207, 176) },
 }
 
-local ROUTE = {
-  Vector3.new(47, 2, 47),
-  Vector3.new(97, 2, 47),
-  Vector3.new(97, 2, 97),
-  Vector3.new(47, 2, 97),
-  Vector3.new(72, 2, 72),
+local ROUTES = {
+  {
+    Vector3.new(47, 2, 47), Vector3.new(97, 2, 47),
+    Vector3.new(97, 2, 97), Vector3.new(47, 2, 97),
+    Vector3.new(72, 2, 72),
+  },
+  {
+    Vector3.new(-55, 2, -65), Vector3.new(-55, 2, -160),
+    Vector3.new(-175, 2, -160), Vector3.new(-175, 2, -65),
+  },
+  {
+    Vector3.new(55, 2, 155), Vector3.new(55, 2, 205),
+    Vector3.new(175, 2, 205), Vector3.new(175, 2, 155),
+  },
+  {
+    Vector3.new(-175, 2, 155), Vector3.new(-175, 2, 205),
+    Vector3.new(-55, 2, 205), Vector3.new(-55, 2, 155),
+  },
 }
 
 local function addNameplate(model: Model, head: BasePart, definition: NPCDefinition)
@@ -118,12 +130,12 @@ local function animate(humanoid: Humanoid)
   end)
 end
 
-local function followRoute(model: Model, humanoid: Humanoid, offset: Vector3)
+local function followRoute(model: Model, humanoid: Humanoid, route: { Vector3 }, offset: Vector3)
   local root = model:FindFirstChild("HumanoidRootPart")
   if not root or not root:IsA("BasePart") then return end
-  local index = math.random(1, #ROUTE)
+  local index = math.random(1, #route)
   while model.Parent and humanoid.Health > 0 do
-    local target = ROUTE[index] + offset
+    local target = route[index] + offset
     local path = PathfindingService:CreatePath({
       AgentRadius = 2,
       AgentHeight = 5,
@@ -144,7 +156,7 @@ local function followRoute(model: Model, humanoid: Humanoid, offset: Vector3)
       humanoid.MoveToFinished:Wait()
     end
     task.wait(math.random(2, 5))
-    index = (index % #ROUTE) + 1
+    index = (index % #route) + 1
   end
 end
 
@@ -186,11 +198,12 @@ local function createNPC(parent: Instance, definition: NPCDefinition, index: num
   humanoid.JumpPower = 35
   humanoid.MaxHealth = 100
   humanoid.Health = 100
-  model:PivotTo(CFrame.new(ROUTE[(index - 1) % #ROUTE + 1] + Vector3.new((index % 3) * 2, 3, (index % 2) * 2)))
+  local route = ROUTES[(index - 1) % #ROUTES + 1]
+  model:PivotTo(CFrame.new(route[1] + Vector3.new((index % 3) * 2, 3, (index % 2) * 2)))
   pcall(function() root:SetNetworkOwner(nil) end)
   addNameplate(model, head, definition)
   animate(humanoid)
-  task.spawn(followRoute, model, humanoid, Vector3.new((index % 3) * 2, 0, (index % 2) * 2))
+  task.spawn(followRoute, model, humanoid, route, Vector3.new((index % 3) * 2, 0, (index % 2) * 2))
 end
 
 function NPCService.Initialize()
