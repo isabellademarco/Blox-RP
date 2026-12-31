@@ -45,14 +45,15 @@ local function destroyVehicle(userId: number)
   activeVehicles[userId] = nil
 end
 
-local function createVehicle(player: Player): (boolean, string)
+local function createVehicle(player: Player, requestedVehicleId: string?, rental: boolean?): (boolean, string)
   local profile = PlayerDataService.GetProfile(player)
-  if not profile or #profile.ownedVehicles == 0 then return false, "Você não possui veículos." end
+  if not profile then return false, "Perfil indisponível." end
+  if not rental and #profile.ownedVehicles == 0 then return false, "Você não possui veículos." end
   if activeVehicles[player.UserId] then return false, "Guarde o veículo atual antes de retirar outro." end
-  local vehicleId = profile.ownedVehicles[1]
+  local vehicleId = requestedVehicleId or profile.ownedVehicles[1]
   local def = Catalog.Vehicles[vehicleId]
   if not def then return false, "Modelo indisponível." end
-  local remainingFuel = profile.vehicleFuel and profile.vehicleFuel[vehicleId] or def.maxFuel
+  local remainingFuel = if rental then def.maxFuel else (profile.vehicleFuel and profile.vehicleFuel[vehicleId] or def.maxFuel)
   fuel[player.UserId] = remainingFuel
   if remainingFuel <= 0 then return false, "Veículo sem combustível." end
 
@@ -61,6 +62,7 @@ local function createVehicle(player: Player): (boolean, string)
   model:SetAttribute("OwnerUserId", player.UserId)
   model:SetAttribute("VehicleId", vehicleId)
   model:SetAttribute("Fuel", remainingFuel)
+  model:SetAttribute("Rental", rental == true)
   local chassis = Instance.new("Part")
   chassis.Name = "Chassis"; chassis.Size = Vector3.new(7, 1.2, 11)
   chassis.Position = Catalog.VehicleSpawnPosition + Vector3.new(0, 2, 0)
@@ -82,6 +84,22 @@ local function createVehicle(player: Player): (boolean, string)
   seat.MaxSpeed = def.maxSpeed; seat.Torque = 9000; seat.TurnSpeed = 2
   seat.Anchored = false; seat.Parent = model
   local weld = Instance.new("WeldConstraint"); weld.Part0 = chassis; weld.Part1 = seat; weld.Parent = chassis
+  local driverPrompt = Instance.new("ProximityPrompt")
+  driverPrompt.Name = "EntrarNoVeiculo"
+  driverPrompt.ActionText = "Dirigir"
+  driverPrompt.ObjectText = def.name
+  driverPrompt.HoldDuration = 0.2
+  driverPrompt.MaxActivationDistance = 8
+  driverPrompt.RequiresLineOfSight = false
+  driverPrompt.Parent = seat
+  driverPrompt.Triggered:Connect(function(occupant: Player)
+    if occupant.UserId ~= player.UserId then return end
+    local character = occupant.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if humanoid and humanoid.Health > 0 and seat.Occupant == nil then
+      seat:Sit(humanoid)
+    end
+  end)
   for _, offset in { Vector3.new(-3.2, -0.2, -3.5), Vector3.new(3.2, -0.2, -3.5), Vector3.new(-3.2, -0.2, 3.5), Vector3.new(3.2, -0.2, 3.5) } do
     local wheel = Instance.new("Part")
     wheel.Name = "Roda"; wheel.Shape = Enum.PartType.Cylinder; wheel.Size = Vector3.new(1.2, 1.3, 1.3)
@@ -186,13 +204,26 @@ local function action(player: Player, name: any, payload: any)
     elseif name == "spawn" then
       if not isNear(player, Catalog.GaragePosition, 28) then message = "Aproxime-se da garagem para retirar o veículo."
       else success, message = createVehicle(player) end
+    elseif name == "rent" then
+      local rentalPrice = 150
+      if not isNear(player, Catalog.GaragePosition, 28) then message = "Aproxime-se da garagem para alugar um veículo."
+      elseif activeVehicles[player.UserId] then message = "Guarde o veículo atual antes de alugar outro."
+      elseif profile.cash < rentalPrice then message = "Dinheiro insuficiente para a caução do aluguel (R$ 150)."
+      else
+        profile.cash -= rentalPrice
+        success, message = createVehicle(player, "Hatchback", true)
+        if not success then profile.cash += rentalPrice end
+      end
     elseif name == "store" then
       if not activeVehicles[player.UserId] then message = "Não há veículo ativo."
       else
         local model = activeVehicles[player.UserId]
         local vehicleId = if model then model:GetAttribute("VehicleId") else nil
-        if typeof(vehicleId) == "string" then profile.vehicleFuel = profile.vehicleFuel or {}; profile.vehicleFuel[vehicleId] = fuel[player.UserId] or 0 end
-        if PlayerDataService.Save(player) then destroyVehicle(player.UserId); success, message = true, "Veículo guardado." else message = "Falha ao salvar combustível; veículo mantido fora da garagem." end
+        local isRental = model:GetAttribute("Rental") == true
+        if typeof(vehicleId) == "string" and not isRental then profile.vehicleFuel = profile.vehicleFuel or {}; profile.vehicleFuel[vehicleId] = fuel[player.UserId] or 0 end
+        if isRental then destroyVehicle(player.UserId); success, message = true, "Veículo alugado devolvido."
+        elseif PlayerDataService.Save(player) then destroyVehicle(player.UserId); success, message = true, "Veículo guardado."
+        else message = "Falha ao salvar combustível; veículo mantido fora da garagem." end
       end
     elseif name == "refuel" then
       if not isNear(player, Catalog.GaragePosition, 32) then message = "Abasteça na garagem municipal." else
@@ -238,8 +269,9 @@ function VehicleService.Initialize()
     return action(player, name, payload)
   end
 
-  local world = workspace:FindFirstChild("OUTLAND_World")
-  if world then
+  task.spawn(function()
+    local world = workspace:WaitForChild("OUTLAND_World", 60)
+    if not world then warn("[OUTLAND][VEHICLE] Mapa indisponível; garagem não criada."); return end
     local garage = Instance.new("Part")
     garage.Name = "Garagem Municipal"
     garage.Size = Vector3.new(24, 1, 18)
@@ -295,7 +327,7 @@ function VehicleService.Initialize()
         player:SetAttribute("OutlandGarageOpen", true)
       end
     end)
-  end
+  end)
 
   RunService.Heartbeat:Connect(function(dt)
     for userId, model in activeVehicles do
