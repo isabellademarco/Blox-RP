@@ -335,6 +335,7 @@ function VehicleService.Initialize()
       local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
       if root and root:IsA("BasePart") and (root.Position - garage.Position).Magnitude <= 14 then
         player:SetAttribute("OutlandGarageOpen", true)
+        task.delay(1, function() if player.Parent then player:SetAttribute("OutlandGarageOpen", false) end end)
       end
     end)
   end)
