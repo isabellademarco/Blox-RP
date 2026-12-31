@@ -26,6 +26,21 @@ local function defaultProfile(): Profile
     job = Constants.DefaultJob, inventory = {}, ownedVehicles = {}, ownedProperties = {}, createdAt = now, lastSeen = now }
 end
 
+local function normalizeTransactions(value: any): { any }
+  local normalized = {}
+  if typeof(value) ~= "table" then return normalized end
+  for _, entry in value do
+    if typeof(entry) == "table" and typeof(entry.kind) == "string"
+      and typeof(entry.amount) == "number" and entry.amount >= 0
+      and typeof(entry.detail) == "string" and typeof(entry.at) == "number" then
+      table.insert(normalized, { kind = string.sub(entry.kind, 1, 24), amount = entry.amount,
+        detail = string.sub(entry.detail, 1, 100), at = entry.at })
+    end
+  end
+  while #normalized > 30 do table.remove(normalized) end
+  return normalized
+end
+
 local function valid(value: any): boolean
   return typeof(value) == "table" and typeof(value.version) == "number"
     and typeof(value.cash) == "number" and value.cash >= 0
@@ -73,7 +88,7 @@ function Service.Load(player: Player): boolean
         return false
       end
       if player.Parent ~= Players then return false end
-      profile.transactions = if typeof(profile.transactions) == "table" then profile.transactions else {}
+      profile.transactions = normalizeTransactions(profile.transactions)
       profile.lastSeen = os.time()
       profiles[player.UserId] = profile
       publish(player, profile)
