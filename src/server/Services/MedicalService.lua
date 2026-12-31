@@ -8,6 +8,7 @@ local PlayerDataService = require(Services:WaitForChild("PlayerDataService"))
 local Service = {}
 local busy: { [number]: boolean } = {}
 local remote: RemoteFunction
+local requestTimes: { [number]: number } = {}
 local HOSPITAL_POSITION = Vector3.new(112, 3, -145)
 local TREAT_DISTANCE = 24
 
@@ -76,6 +77,9 @@ local function invoke(player: Player, action: any, payload: any)
   local profile = PlayerDataService.GetProfile(player)
   if not profile then return false, "Perfil indisponível.", nil end
   if busy[player.UserId] then return false, "Aguarde a operação anterior.", nil end
+  local now = os.clock()
+  if requestTimes[player.UserId] and now - requestTimes[player.UserId] < 0.65 then return false, "Aguarde antes de enviar outra solicitação.", nil end
+  requestTimes[player.UserId] = now
   busy[player.UserId] = true
   local success, message = false, "Ação inválida."
   local ok, err = pcall(function()
@@ -162,6 +166,6 @@ function Service.Initialize()
     local root = rootOf(player)
     if root and (root.Position - hospital.Position).Magnitude <= 14 then player:SetAttribute("OutlandHospitalPrompt", true) end
   end)
-  Players.PlayerRemoving:Connect(function(player) busy[player.UserId] = nil end)
+  Players.PlayerRemoving:Connect(function(player) busy[player.UserId] = nil; requestTimes[player.UserId] = nil end)
 end
 return Service
