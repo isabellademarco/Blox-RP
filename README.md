@@ -188,3 +188,15 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 | Build Rojo | Não confirmado |
 | Execução no Roblox Studio | Pendente |
 | Teste multiplayer | Pendente |
+
+
+## Fase 6 — resposta a incêndios (incremento)
+
+- Central de emergência acessível pela interface, com acionamento de bombeiros.
+- Incidentes de incêndio gerados no servidor na posição do solicitante, com efeitos visuais de fogo, fumaça e luz.
+- Painel de ocorrências para bombeiros com vínculo institucional aprovado.
+- Extinção validada pelo servidor, com verificação de cargo, distância e limite de frequência.
+- Limite de ocorrências simultâneas, intervalo entre chamados e expiração automática de incidentes.
+- Integração do serviço e controlador no bootstrap existente.
+
+**Limitações:** o combate é uma interação de extinção por aproximação; ainda não há ferramenta de mangueira, caminhão-tanque, propagação de fogo, dano estrutural, resgate em altura ou incêndios ambientais. As ocorrências são mantidas em memória e não persistem após encerramento do servidor. A validação no Roblox Studio e em multiplayer permanece pendente.
