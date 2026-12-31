@@ -126,7 +126,7 @@ end
 local function addInteriorFurniture(model: Model, definition: any)
   local center = definition.position
   local size = definition.size
-  local floorY = center.Y + 1.15
+  local floorY = center.Y
   local function furniture(name: string, partSize: Vector3, offset: Vector3, color: Color3, material: Enum.Material)
     local part = makePart(model, name, partSize, center + Vector3.new(offset.X, floorY + offset.Y, offset.Z), color, material)
     part.CanCollide = true
@@ -392,10 +392,10 @@ local function buildTreesAndProps(parent: Instance)
       part("Lanterna", Vector3.new(1.1, 0.5, 0.2), Vector3.new(side * 2.2, 1.9, 5.45), Color3.fromRGB(190, 45, 40), Enum.Material.Neon)
     end
   end
-  parkedCar("Veículo estacionado - Sedan azul", Vector3.new(-220, 0, 29), Color3.fromRGB(54, 92, 119))
-  parkedCar("Veículo estacionado - Hatch vermelho", Vector3.new(-65, 0, 29), Color3.fromRGB(147, 63, 53))
-  parkedCar("Veículo estacionado - Sedan cinza", Vector3.new(70, 0, -29), Color3.fromRGB(119, 121, 116))
-  parkedCar("Veículo estacionado - Utilitário verde", Vector3.new(220, 0, -29), Color3.fromRGB(72, 97, 75))
+  parkedCar("Veículo estacionado - Sedan azul", Vector3.new(-220, 0, 25), Color3.fromRGB(54, 92, 119))
+  parkedCar("Veículo estacionado - Hatch vermelho", Vector3.new(-65, 0, 25), Color3.fromRGB(147, 63, 53))
+  parkedCar("Veículo estacionado - Sedan cinza", Vector3.new(70, 0, -25), Color3.fromRGB(119, 121, 116))
+  parkedCar("Veículo estacionado - Utilitário verde", Vector3.new(220, 0, -25), Color3.fromRGB(72, 97, 75))
 end
 
 function CityBuilder.Build(): Model
