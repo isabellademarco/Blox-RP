@@ -22,7 +22,7 @@ local Catalog = {
     Bombeiro = { name = "Corpo de Bombeiros", description = "Atue em prevenção e resposta a emergências.", level = 0, taskName = "Inspecionar equipamentos", reward = 85, cooldown = 120, position = Vector3.new(275, 3, 205) },
     AdministracaoPublica = { name = "Administração pública", description = "Atue na gestão de serviços municipais.", level = 0, taskName = "Conferir expediente", reward = 80, cooldown = 120, position = Vector3.new(-115, 3, -315) },
   } :: { [string]: JobDefinition },
-  InstitutionalJobs = { Policia = true, Medico = true, Bombeiro = true, AdministracaoPublica = true },
+  InstitutionalJobs = { Policia = true, Medico = true, Bombeiro = true, AdministracaoPublica = true, ServicosPublicos = true },
   StartingCash = 500,
   InventoryCapacity = 30,
   MaxTransaction = 10000,
