@@ -45,6 +45,7 @@ local function snapshot(player: Player): { [string]: any }?
   return {
     cash = profile.cash, bank = profile.bank, job = profile.job,
     inventory = inventory, items = items, jobs = jobs,
+    transactions = profile.transactions or {},
     weight = weightOf(profile.inventory), capacity = Catalog.InventoryCapacity,
   }
 end
@@ -146,7 +147,7 @@ local function transact(player: Player, action: string, payload: any): (boolean,
     restore(profile, previous)
     success, message = false, "Não foi possível persistir a operação. Tente novamente."
   end
-  if success then publish(player, profile) else publish(player, profile) end
+  publish(player, profile)
   busy[player.UserId] = nil
   return success, message, if success then snapshot(player) else nil
 end
