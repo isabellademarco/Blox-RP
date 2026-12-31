@@ -252,6 +252,7 @@ local function action(player: Player, name: any, payload: any)
   end
   if success and name ~= "snapshot" and name ~= "spawn" and name ~= "store" then
     if not PlayerDataService.Save(player) then
+      if name == "rent" then destroyVehicle(player.UserId) end
       profile.cash = oldCash; profile.ownedVehicles = oldVehicles; profile.ownedProperties = oldProperties
       fuel[player.UserId] = oldFuel; success, message = false, "Não foi possível salvar a operação."
     end
