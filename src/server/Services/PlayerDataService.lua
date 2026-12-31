@@ -14,7 +14,7 @@ type Profile = {
   ownedProperties: { string }, createdAt: number, lastSeen: number,
   character: { id: string, firstName: string, lastName: string, skinTone: number, outfit: number, createdAt: number }?,
   transactions: { any }?, vehicleFuel: { [string]: number }?,
-  legalRecords: { any }?, jailUntil: number?, medicalDowned: boolean?, medicalInjuries: number?, medicalRecords: { any }?,
+  legalRecords: { any }?, jailUntil: number?, medicalDowned: boolean?, medicalInjuries: number?, medicalRecords: { any }?, policeRank: string?,
 }
 
 local profiles: { [number]: Profile } = {}
@@ -24,7 +24,7 @@ local Service = {}
 local function defaultProfile(): Profile
   local now = os.time()
   return { version = Config.DataVersion, cash = 500, bank = 0, experience = 0, reputation = 0,
-    job = Constants.DefaultJob, inventory = {}, ownedVehicles = {}, ownedProperties = {}, createdAt = now, lastSeen = now, vehicleFuel = {}, legalRecords = {}, jailUntil = 0, medicalDowned = false, medicalInjuries = 0, medicalRecords = {} }
+    job = Constants.DefaultJob, inventory = {}, ownedVehicles = {}, ownedProperties = {}, createdAt = now, lastSeen = now, vehicleFuel = {}, legalRecords = {}, jailUntil = 0, medicalDowned = false, medicalInjuries = 0, medicalRecords = {}, policeRank = "Sem patente" }
 end
 
 local function normalizeTransactions(value: any): { any }
@@ -59,6 +59,7 @@ local function valid(value: any): boolean
       end
       return true
     end)()
+    and (value.policeRank == nil or typeof(value.policeRank) == "string")
     and (value.jailUntil == nil or (typeof(value.jailUntil) == "number" and value.jailUntil >= 0))
     and (value.medicalDowned == nil or typeof(value.medicalDowned) == "boolean")
     and (value.medicalInjuries == nil or (typeof(value.medicalInjuries) == "number" and value.medicalInjuries >= 0 and value.medicalInjuries <= 100))
@@ -104,6 +105,7 @@ function Service.Load(player: Player): boolean
       profile.medicalDowned = profile.medicalDowned == true
       profile.medicalInjuries = if typeof(profile.medicalInjuries) == "number" then math.clamp(profile.medicalInjuries, 0, 100) else 0
       profile.medicalRecords = if typeof(profile.medicalRecords) == "table" then profile.medicalRecords else {}
+      profile.policeRank = if typeof(profile.policeRank) == "string" then profile.policeRank else "Sem patente"
       profile.lastSeen = os.time()
       profiles[player.UserId] = profile
       publish(player, profile)
