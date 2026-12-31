@@ -22,6 +22,11 @@ local function isAdmin(player: Player): boolean
   return table.find(Config.InstitutionAdminUserIds, player.UserId) ~= nil
 end
 
+local function hasRole(player: Player, role: string): boolean
+  local profile = PlayerDataService.GetProfile(player)
+  return profile ~= nil and profile.job == role and profile.institutionApproved == true
+end
+
 local function jobOf(player: Player): string
   local profile = PlayerDataService.GetProfile(player)
   return if profile then profile.job else ""
@@ -62,9 +67,9 @@ local function snapshot(player: Player)
       })
     end
   end
-  local canInspect = profile.job == "Policia" or profile.job == "Medico" or profile.job == "Bombeiro" or profile.job == "AdministracaoPublica" or isAdmin(player)
+  local canInspect = hasRole(player, "Policia") or hasRole(player, "Medico") or hasRole(player, "Bombeiro") or hasRole(player, "AdministracaoPublica") or isAdmin(player)
   local reportList = {}
-  if profile.job == "ServicosPublicos" or profile.job == "AdministracaoPublica" then
+  if hasRole(player, "ServicosPublicos") or hasRole(player, "AdministracaoPublica") then
     for id, report in reports do
       if not report.resolved then
         table.insert(reportList, { id = id, name = report.name, description = report.description, position = report.position })
@@ -75,9 +80,9 @@ local function snapshot(player: Player)
     job = profile.job, rank = profile.policeRank or "Sem patente", jailUntil = profile.jailUntil or 0,
     medicalRecords = profile.medicalRecords or {},
     records = profile.legalRecords or {}, nearby = if canInspect then nearby else {}, reports = reportList,
-    policeAuthorized = profile.job == "Policia",
+    policeAuthorized = hasRole(player, "Policia"),
     adminAuthorized = isAdmin(player),
-    publicAuthorized = profile.job == "ServicosPublicos" or profile.job == "AdministracaoPublica",
+    publicAuthorized = hasRole(player, "ServicosPublicos") or hasRole(player, "AdministracaoPublica"),
   }
 end
 
@@ -105,9 +110,10 @@ local function invoke(player: Player, action: any, payload: any)
       if not target or not targetProfile then message = "Jogador não encontrado neste servidor."; return end
       if busy[target.UserId] then message = "Jogador está realizando outra operação."; return end
       busy[target.UserId] = true
-      local oldJob, oldRank = targetProfile.job, targetProfile.policeRank
+      local oldJob, oldRank, oldApproved = targetProfile.job, targetProfile.policeRank, targetProfile.institutionApproved
       local oldRecords = table.clone(targetProfile.legalRecords or {})
       targetProfile.job = role
+      targetProfile.institutionApproved = true
       targetProfile.policeRank = if role == "Policia" then rank else "Sem patente"
       addRecord(targetProfile, "Nomeação", "Cargo institucional: " .. Catalog.Jobs[role].name)
       if PlayerDataService.Save(target) then
@@ -116,13 +122,13 @@ local function invoke(player: Player, action: any, payload: any)
         target:SetAttribute("OutlandInstitutionBadge", "NE-" .. tostring(target.UserId))
         success, message = true, "Nomeação institucional concluída."
       else
-        targetProfile.job, targetProfile.policeRank = oldJob, oldRank
+        targetProfile.job, targetProfile.policeRank, targetProfile.institutionApproved = oldJob, oldRank, oldApproved
         targetProfile.legalRecords = oldRecords
         message = "Falha ao salvar nomeação."
       end
       busy[target.UserId] = nil
     elseif action == "broadcast" then
-      if profile.job ~= "Policia" and profile.job ~= "AdministracaoPublica" then message = "Comunicação restrita às instituições autorizadas."; return end
+      if not hasRole(player, "Policia") and not hasRole(player, "AdministracaoPublica") then message = "Comunicação restrita às instituições autorizadas."; return end
       local content = payload.message
       if typeof(content) ~= "string" or #content < 4 or #content > 120 then message = "Mensagem institucional inválida."; return end
       local remoteFolder = ReplicatedStorage:FindFirstChild("OutlandRemotes")
@@ -132,7 +138,7 @@ local function invoke(player: Player, action: any, payload: any)
         success, message = true, "Comunicado institucional enviado."
       else message = "Canal institucional indisponível." end
     elseif action == "fine" then
-      if profile.job ~= "Policia" then message = "Apenas policiais podem aplicar multas." ; return end
+      if not hasRole(player, "Policia") then message = "Apenas policiais nomeados podem aplicar multas." ; return end
       local targetId, amount, reason = payload.targetUserId, payload.amount, payload.reason
       if typeof(targetId) ~= "number" or typeof(amount) ~= "number" or amount % 1 ~= 0 or amount < 10 or amount > 1500
         or typeof(reason) ~= "string" or #reason < 4 or #reason > 80 then message = "Dados da multa inválidos."; return end
@@ -157,7 +163,7 @@ local function invoke(player: Player, action: any, payload: any)
       end
       busy[target.UserId] = nil
     elseif action == "arrest" then
-      if profile.job ~= "Policia" then message = "Apenas policiais podem efetuar prisões."; return end
+      if not hasRole(player, "Policia") then message = "Apenas policiais nomeados podem efetuar prisões."; return end
       local targetId, duration, reason = payload.targetUserId, payload.duration, payload.reason
       if typeof(targetId) ~= "number" or typeof(duration) ~= "number" or duration % 1 ~= 0 or duration < 30 or duration > 300
         or typeof(reason) ~= "string" or #reason < 4 or #reason > 80 then message = "Dados da prisão inválidos."; return end
@@ -207,7 +213,7 @@ local function invoke(player: Player, action: any, payload: any)
       reports[id] = { name = player:GetAttribute("CharacterName") or player.Name, reporter = player.UserId, description = description, position = root.Position, resolved = false }
       success, message = true, "Solicitação encaminhada à central de serviços."
     elseif action == "resolveReport" then
-      if profile.job ~= "ServicosPublicos" and profile.job ~= "AdministracaoPublica" then message = "Apenas serviços públicos podem resolver solicitações."; return end
+      if not hasRole(player, "ServicosPublicos") and not hasRole(player, "AdministracaoPublica") then message = "Apenas equipes municipais nomeadas podem resolver solicitações."; return end
       local id = payload.reportId
       local report = if typeof(id) == "string" then reports[id] else nil
       local root = rootOf(player)
@@ -249,7 +255,7 @@ function Service.Initialize()
       local profile = PlayerDataService.GetProfile(player)
       if profile then
         player:SetAttribute("OutlandPoliceRank", profile.policeRank or "Sem patente")
-        if profile.job == "Policia" or profile.job == "Medico" or profile.job == "Bombeiro" or profile.job == "AdministracaoPublica" or profile.job == "ServicosPublicos" then
+        if profile.institutionApproved == true then
           player:SetAttribute("OutlandInstitutionBadge", "NE-" .. tostring(player.UserId))
         end
         if (profile.jailUntil or 0) > os.time() then character:PivotTo(CFrame.new(JAIL_POSITION)) end
