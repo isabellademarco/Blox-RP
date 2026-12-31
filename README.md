@@ -83,5 +83,16 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 
 1. Validar e corrigir a fundação no Roblox Studio.
 2. Construir a primeira região explorável de Nova Esperança em módulos de cenário.
-3. Implementar criação de personagem e interface.
+3. Expandir personalização visual com assets de roupas/acessórios e permitir edição segura.
 4. Adicionar economia transacional, empregos, veículos, propriedades e instituições com autoridade no servidor.
+
+## Fase 3 — criação e identidade de personagem
+
+- Tela inicial em português para nome, sobrenome, tom de pele e seleção de um dos três perfis de roupa.
+- O servidor valida os campos, aplica limite de frequência e gera um identificador de personagem.
+- O jogador só recebe spawn depois da criação e confirmação de salvamento.
+- Identidade e opções visuais são armazenadas no perfil DataStore; perfis antigos sem personagem continuam válidos e entram no fluxo de criação.
+- O nome do personagem é aplicado ao DisplayName do Humanoid e os tons de pele são aplicados por BodyColors.
+- O servidor mantém a autoridade sobre a criação e a persistência.
+
+**Limitações atuais:** os três estilos de roupa são registrados como preferência, mas ainda não aplicam roupas 3D (Shirt/Pants) porque o projeto não possui IDs de assets de vestuário aprovados. Cabelo, rosto, acessórios, edição posterior e múltiplos slots de personagem ainda não estão implementados. O identificador é único por conta/personagem nesta versão, mas a colisão aleatória ainda deve ser substituída por alocação robusta antes de produção. A interface e o fluxo precisam de teste no Roblox Studio, inclusive com DataStore habilitado.
