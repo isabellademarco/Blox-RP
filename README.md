@@ -122,3 +122,16 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 - Interface acessível pelo botão Economia ou tecla B, com carteira, banco, loja, inventário e profissões.
 
 **Limitações da Fase 4:** o comércio é uma loja central de protótipo, ainda sem balcões/estoque por estabelecimento. Transferências entre jogadores e taxas ainda não foram implementadas; o histórico mostra até 30 registros sem paginação. Armazenamento em depósitos, uso/consumo de itens e progressão de carreira também estão pendentes. Os empregos possuem atividades iniciais baseadas em pontos de interação, não rotas completas de entrega, reparos ou serviços. Os pontos de tarefa e o fluxo de remuneração precisam de testes em servidor multiplayer real.
+
+## Fase 5 — veículos e propriedades (primeira entrega)
+
+- Catálogo expansível com um primeiro modelo de veículo, o Hatchback urbano.
+- Compra de veículo com débito em dinheiro e persistência da propriedade no perfil.
+- Garagem municipal com ponto de retirada e armazenamento.
+- Veículo procedural com chassis, VehicleSeat, rodas e carroceria; controles de aceleração e direção executados por atuadores físicos.
+- Consumo de combustível enquanto o veículo está em movimento, abastecimento na garagem e persistência do nível de combustível ao guardar ou sair do jogo.
+- Validação no servidor para propriedade, saldo, proximidade da garagem e proximidade do imóvel.
+- Catálogo inicial de dois imóveis: Casa Residencial Aurora e Ponto Comercial Mercado, com compra persistente e listagem na interface.
+- Interface de garagem e patrimônio acessível pelo botão ou tecla G.
+
+**Limitações da Fase 5:** o veículo inicial é um protótipo físico procedural e ainda precisa de ajuste de dirigibilidade e colisões no Roblox Studio. Não há ainda venda de veículos/imóveis, aluguel, chaves compartilhadas, trancamento, danos, marchas, motocicletas/caminhões, interiores ou armazenamento dentro de propriedades. A compra de imóveis registra a titularidade, mas ainda não concede controle de portas nem instancia interiores privados. O ponto de retirada é uma garagem municipal compartilhada; ainda não há garagens individuais.
