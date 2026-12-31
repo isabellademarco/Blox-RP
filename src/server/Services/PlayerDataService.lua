@@ -13,7 +13,7 @@ type Profile = {
   job: string, inventory: { [string]: number }, ownedVehicles: { string },
   ownedProperties: { string }, createdAt: number, lastSeen: number,
   character: { id: string, firstName: string, lastName: string, skinTone: number, outfit: number, createdAt: number }?,
-  transactions: { any }?,
+  transactions: { any }?, vehicleFuel: { [string]: number }?,
 }
 
 local profiles: { [number]: Profile } = {}
@@ -23,7 +23,7 @@ local Service = {}
 local function defaultProfile(): Profile
   local now = os.time()
   return { version = Config.DataVersion, cash = 500, bank = 0, experience = 0, reputation = 0,
-    job = Constants.DefaultJob, inventory = {}, ownedVehicles = {}, ownedProperties = {}, createdAt = now, lastSeen = now }
+    job = Constants.DefaultJob, inventory = {}, ownedVehicles = {}, ownedProperties = {}, createdAt = now, lastSeen = now, vehicleFuel = {} }
 end
 
 local function normalizeTransactions(value: any): { any }
@@ -58,6 +58,7 @@ local function valid(value: any): boolean
       end
       return true
     end)()
+    and (value.vehicleFuel == nil or (typeof(value.vehicleFuel) == "table" and (function() for id, amount in value.vehicleFuel do if typeof(id) ~= "string" or typeof(amount) ~= "number" or amount < 0 or amount > 100 then return false end end; return true end)()))
     and (value.character == nil or (typeof(value.character) == "table" and typeof(value.character.id) == "string"
       and typeof(value.character.firstName) == "string" and typeof(value.character.lastName) == "string"
       and typeof(value.character.skinTone) == "number" and typeof(value.character.outfit) == "number"))
@@ -91,6 +92,7 @@ function Service.Load(player: Player): boolean
       end
       if player.Parent ~= Players then return false end
       profile.transactions = normalizeTransactions(profile.transactions)
+      profile.vehicleFuel = if typeof(profile.vehicleFuel) == "table" then profile.vehicleFuel else {}
       profile.lastSeen = os.time()
       profiles[player.UserId] = profile
       publish(player, profile)
