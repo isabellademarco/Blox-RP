@@ -23,7 +23,18 @@ local function onPlayerAdded(player: Player)
     player:Kick("Não foi possível carregar seus dados com segurança. Tente novamente.")
     return
   end
-  if not CharacterService.HasCharacter(player) then\n    local deadline = os.clock() + 180\n    while player.Parent == Players and not CharacterService.HasCharacter(player) and os.clock() < deadline do\n      task.wait(0.5)\n    end\n  end\n  if player.Parent ~= Players then return end\n  if not CharacterService.HasCharacter(player) then\n    player:Kick("A criação do personagem expirou. Entre novamente para tentar.")\n    return\n  end\n  player:LoadCharacter()
+  if not CharacterService.HasCharacter(player) then
+    local deadline = os.clock() + 180
+    while player.Parent == Players and not CharacterService.HasCharacter(player) and os.clock() < deadline do
+      task.wait(0.5)
+    end
+  end
+  if player.Parent ~= Players then return end
+  if not CharacterService.HasCharacter(player) then
+    player:Kick("A criação do personagem expirou. Entre novamente para tentar.")
+    return
+  end
+  player:LoadCharacter()
   print(string.format("[OUTLAND][PLAYER] Perfil carregado: %s (%d)", player.Name, player.UserId))
 end
 
