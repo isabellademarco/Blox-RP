@@ -141,6 +141,7 @@ local function transact(player: Player, action: string, payload: any): (boolean,
   end)
   if not ok then
     warn("[OUTLAND][ECONOMY] Transação interrompida:", player.UserId, err)
+    restore(profile, previous)
     success, message = false, "Falha interna. Nenhuma confirmação foi emitida."
   end
   if success and not PlayerDataService.Save(player) then
