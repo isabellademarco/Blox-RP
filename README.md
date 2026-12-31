@@ -23,6 +23,7 @@ Jogo multiplayer de mundo aberto para Roblox, ambientado na cidade fictícia bra
     ├── server
     │   ├── Bootstrap.server.lua
     │   └── Services
+    │       ├── CharacterService.lua
     │       ├── PlayerDataService.lua
     │       └── SpawnService.lua
     └── shared
