@@ -3,6 +3,9 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("OutlandConfig"))
+local Catalog = require(Shared:WaitForChild("EconomyCatalog"))
 local Services = script.Parent
 local PlayerDataService = require(Services:WaitForChild("PlayerDataService"))
 
@@ -12,6 +15,10 @@ local busy: { [number]: boolean } = {}
 local reports: { [string]: any } = {}
 local JAIL_POSITION = Vector3.new(-275, 3, -68)
 local ACTION_DISTANCE = 22
+
+local function isAdmin(player: Player): boolean
+  return table.find(Config.InstitutionAdminUserIds, player.UserId) ~= nil
+end
 
 local function jobOf(player: Player): string
   local profile = PlayerDataService.GetProfile(player)
@@ -62,7 +69,8 @@ local function snapshot(player: Player)
   return {
     job = profile.job, jailUntil = profile.jailUntil or 0,
     records = profile.legalRecords or {}, nearby = nearby, reports = reportList,
-    policeAuthorized = profile.job == "Policia" or profile.job == "AdministracaoPublica",
+    policeAuthorized = profile.job == "Policia",
+    adminAuthorized = isAdmin(player),
     publicAuthorized = profile.job == "ServicosPublicos" or profile.job == "AdministracaoPublica",
   }
 end
@@ -76,6 +84,26 @@ local function invoke(player: Player, action: any, payload: any)
   local success, message = false, "Ação inválida."
   local ok, err = pcall(function()
     if action == "snapshot" then success, message = true, "Dados atualizados."
+    elseif action == "appoint" then
+      if not isAdmin(player) then message = "Você não possui autorização para nomeações."; return end
+      local targetId, role = payload.targetUserId, payload.role
+      if typeof(targetId) ~= "number" or typeof(role) ~= "string" or Catalog.InstitutionalJobs[role] ~= true then message = "Nomeação inválida."; return end
+      local target = Players:GetPlayerByUserId(targetId)
+      local targetProfile = if target then PlayerDataService.GetProfile(target) else nil
+      if not target or not targetProfile then message = "Jogador não encontrado neste servidor."; return end
+      if busy[target.UserId] then message = "Jogador está realizando outra operação."; return end
+      busy[target.UserId] = true
+      local oldJob = targetProfile.job
+      targetProfile.job = role
+      addRecord(targetProfile, "Nomeação", "Cargo institucional: " .. Catalog.Jobs[role].name)
+      if PlayerDataService.Save(target) then
+        target:SetAttribute("OutlandJob", role)
+        success, message = true, "Nomeação institucional concluída."
+      else
+        targetProfile.job = oldJob
+        message = "Falha ao salvar nomeação."
+      end
+      busy[target.UserId] = nil
     elseif action == "fine" then
       if profile.job ~= "Policia" then message = "Apenas policiais podem aplicar multas." ; return end
       local targetId, amount, reason = payload.targetUserId, payload.amount, payload.reason
@@ -172,13 +200,15 @@ function Service.Initialize()
   jail.Position = JAIL_POSITION - Vector3.new(0, 2, 0); jail.Anchored = true
   jail.Color = Color3.fromRGB(65, 70, 75); jail.Material = Enum.Material.Concrete
   jail.Parent = workspace:FindFirstChild("OUTLAND_World") or workspace
-  Players.PlayerAdded:Connect(function(player)
+  local function bindPlayer(player: Player)
     player.CharacterAdded:Connect(function(character)
       task.wait(0.5)
       local profile = PlayerDataService.GetProfile(player)
       if profile and (profile.jailUntil or 0) > os.time() then character:PivotTo(CFrame.new(JAIL_POSITION)) end
     end)
-  end)
+  end
+  Players.PlayerAdded:Connect(bindPlayer)
+  for _, player in Players:GetPlayers() do bindPlayer(player) end
   task.spawn(function()
     while true do
       task.wait(5)
@@ -188,7 +218,7 @@ function Service.Initialize()
           if profile.jailUntil <= os.time() then
             profile.jailUntil = 0; player:SetAttribute("OutlandJailedUntil", 0)
             PlayerDataService.Save(player)
-          elseif rootOf(player) and (rootOf(player) :: BasePart).Position:FuzzyEq(JAIL_POSITION, 55) == false then
+          elseif rootOf(player) and ((rootOf(player) :: BasePart).Position - JAIL_POSITION).Magnitude > 55 then
             (rootOf(player) :: BasePart).CFrame = CFrame.new(JAIL_POSITION)
           end
         end
