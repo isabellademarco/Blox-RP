@@ -239,17 +239,17 @@ function Service.Initialize()
     part.Position = JAIL_POSITION + offset; part.Anchored = true; part.Color = Color3.fromRGB(74, 82, 86)
     part.Material = Enum.Material.Metal; part.Parent = cellFolder
   end
-  wall("Parede norte", Vector3.new(28, 7, 1), Vector3.new(0, 3, -11))
-  wall("Parede sul", Vector3.new(28, 7, 1), Vector3.new(0, 3, 11))
-  wall("Parede leste", Vector3.new(1, 7, 22), Vector3.new(14, 3, 0))
-  wall("Parede oeste", Vector3.new(1, 7, 22), Vector3.new(-14, 3, 0))
+  wall("Parede norte", Vector3.new(28, 7, 1), Vector3.new(0, 2, -11))
+  wall("Parede sul", Vector3.new(28, 7, 1), Vector3.new(0, 2, 11))
+  wall("Parede leste", Vector3.new(1, 7, 22), Vector3.new(14, 2, 0))
+  wall("Parede oeste", Vector3.new(1, 7, 22), Vector3.new(-14, 2, 0))
   local function bindPlayer(player: Player)
     player.CharacterAdded:Connect(function(character)
       task.wait(0.5)
       local profile = PlayerDataService.GetProfile(player)
       if profile then
         player:SetAttribute("OutlandPoliceRank", profile.policeRank or "Sem patente")
-        if profile.job == "Policia" or profile.job == "Medico" or profile.job == "Bombeiro" or profile.job == "AdministracaoPublica" then
+        if profile.job == "Policia" or profile.job == "Medico" or profile.job == "Bombeiro" or profile.job == "AdministracaoPublica" or profile.job == "ServicosPublicos" then
           player:SetAttribute("OutlandInstitutionBadge", "NE-" .. tostring(player.UserId))
         end
         if (profile.jailUntil or 0) > os.time() then character:PivotTo(CFrame.new(JAIL_POSITION)) end
