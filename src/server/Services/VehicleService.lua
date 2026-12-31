@@ -51,6 +51,7 @@ local function createVehicle(player: Player, requestedVehicleId: string?, rental
   if not rental and #profile.ownedVehicles == 0 then return false, "Você não possui veículos." end
   if activeVehicles[player.UserId] then return false, "Guarde o veículo atual antes de retirar outro." end
   local vehicleId = requestedVehicleId or profile.ownedVehicles[1]
+  if not rental and (typeof(vehicleId) ~= "string" or not owns(profile.ownedVehicles, vehicleId)) then return false, "Você não possui esse veículo." end
   local def = Catalog.Vehicles[vehicleId]
   if not def then return false, "Modelo indisponível." end
   local remainingFuel = if rental then def.maxFuel else (profile.vehicleFuel and profile.vehicleFuel[vehicleId] or def.maxFuel)
@@ -211,7 +212,7 @@ local function action(player: Player, name: any, payload: any)
       end
     elseif name == "spawn" then
       if not isNear(player, Catalog.GaragePosition, 28) then message = "Aproxime-se da garagem para retirar o veículo."
-      else success, message = createVehicle(player) end
+      else success, message = createVehicle(player, if typeof(payload.id) == "string" then payload.id else nil) end
     elseif name == "rent" then
       local rentalPrice = 150
       if not isNear(player, Catalog.GaragePosition, 28) then message = "Aproxime-se da garagem para alugar um veículo."
