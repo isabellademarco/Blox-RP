@@ -132,6 +132,7 @@ local function transact(player: Player, action: string, payload: any): (boolean,
     elseif action == "job" then
       local id = payload.jobId
       if typeof(id) ~= "string" or Catalog.Jobs[id] == nil then message = "Profissão inválida."; return end
+      if Catalog.InstitutionalJobs[id] then message = "Cargos institucionais exigem nomeação autorizada."; return end
       profile.job = id
       logTransaction(profile, "profissão", 0, "Vínculo: " .. Catalog.Jobs[id].name)
       success, message = true, "Profissão atualizada."
