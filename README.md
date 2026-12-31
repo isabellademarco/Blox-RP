@@ -84,7 +84,8 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 
 1. Validar e corrigir a fundação no Roblox Studio.
 2. Construir a primeira região explorável de Nova Esperança em módulos de cenário.
-3. Expandir personalização visual com assets de roupas/acessórios e permitir edição segura.\n4. Evoluir economia com transferências, uso de itens, estoque por estabelecimento e tarefas profissionais completas.
+3. Expandir personalização visual com assets de roupas/acessórios e permitir edição segura.
+4. Evoluir economia com transferências, uso de itens, estoque por estabelecimento e tarefas profissionais completas.
 4. Adicionar economia transacional, empregos, veículos, propriedades e instituições com autoridade no servidor.
 
 ## Fase 3 — criação e identidade de personagem
