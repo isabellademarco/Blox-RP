@@ -16,7 +16,7 @@ local reports: { [string]: any } = {}
 local requestTimes: { [number]: number } = {}
 local JAIL_POSITION = Vector3.new(-275, 3, -68)
 local ACTION_DISTANCE = 22
-local POLICE_RANKS = { Soldado = true, Cabo = true, Sargento = true, Tenente = true, Capitao = true, Comandante = true }
+local POLICE_RANKS = { Soldado = true, Cabo = true, Sargento = true, Tenente = true, Capitao = true, Comandante = true } :: { [string]: boolean }
 
 local function isAdmin(player: Player): boolean
   return table.find(Config.InstitutionAdminUserIds, player.UserId) ~= nil
@@ -86,9 +86,11 @@ local function invoke(player: Player, action: any, payload: any)
   local profile = PlayerDataService.GetProfile(player)
   if not profile then return false, "Perfil indisponível.", nil end
   if busy[player.UserId] then return false, "Aguarde a operação anterior.", nil end
-  local now = os.clock()
-  if requestTimes[player.UserId] and now - requestTimes[player.UserId] < 0.65 then return false, "Aguarde antes de enviar outra solicitação.", nil end
-  requestTimes[player.UserId] = now
+  if action ~= "snapshot" then
+    local now = os.clock()
+    if requestTimes[player.UserId] and now - requestTimes[player.UserId] < 0.65 then return false, "Aguarde antes de enviar outra solicitação.", nil end
+    requestTimes[player.UserId] = now
+  end
   busy[player.UserId] = true
   local success, message = false, "Ação inválida."
   local ok, err = pcall(function()
@@ -185,6 +187,7 @@ local function invoke(player: Player, action: any, payload: any)
       local cost = 350
       if profile.cash + profile.bank < cost then message = "Saldo insuficiente para a fiança de R$ 350."; return end
       local oldCash, oldBank, oldUntil = profile.cash, profile.bank, profile.jailUntil
+      local oldRecords = table.clone(profile.legalRecords or {})
       local fromCash = math.min(profile.cash, cost)
       profile.cash -= fromCash; profile.bank -= (cost - fromCash); profile.jailUntil = 0
       addRecord(profile, "Fiança", "Liberação mediante pagamento de R$ 350")
@@ -193,6 +196,7 @@ local function invoke(player: Player, action: any, payload: any)
         success, message = true, "Fiança paga. Você está liberado."
       else
         profile.cash, profile.bank, profile.jailUntil = oldCash, oldBank, oldUntil
+        profile.legalRecords = oldRecords
         message = "Falha ao salvar a fiança."
       end
     elseif action == "report" then
