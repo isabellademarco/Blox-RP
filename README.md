@@ -114,7 +114,8 @@ O acesso a DataStore precisa ser habilitado e validado em uma experiência publi
 - Catálogo de suprimentos com preço de compra, preço de venda, categoria, peso e limite de pilha.
 - Inventário com capacidade total de 30 kg e validação de quantidade/peso no servidor.
 - Loja inicial com água mineral, alimento enlatado, atadura, sucata e kit de ferramentas.
-- Registro persistente das últimas 30 movimentações financeiras no perfil.\n- Operações confirmadas somente depois de salvar o perfil; em caso de falha de persistência, o estado em memória é revertido.
+- Registro persistente das últimas 30 movimentações financeiras no perfil.
+- Operações confirmadas somente depois de salvar o perfil; em caso de falha de persistência, o estado em memória é revertido.
 - Quadro de profissões com opções iniciais: entregador, mecânico, serviços públicos e comerciante.
 - Cada profissão possui um ponto físico de atividade na cidade; a recompensa exige interação por ProximityPrompt, vínculo profissional correto e intervalo de espera controlado pelo servidor.
 - Recompensas de atividade concedem dinheiro e experiência; o cliente não informa nem escolhe o valor da recompensa.
