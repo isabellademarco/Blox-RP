@@ -321,6 +321,46 @@ local function addBuildingFinish(model: Model, definition: any)
     end
   end
 
+  -- Fachadas ganham ritmo de esquadrias e uma entrada legível mesmo à distância.
+  if floors == 1 then
+    for column=-1,1 do
+      local x=column*(halfX-14)
+      local y=math.max(15,size.Y*0.68)
+      detail("Esquadria superior frontal",Vector3.new(8,6,0.24),Vector3.new(x,y,-halfZ-1.32),Color3.fromRGB(83,132,148),Enum.Material.Glass,0.2)
+      detail("Moldura superior frontal",Vector3.new(8.9,6.9,0.35),Vector3.new(x,y,-halfZ-1.5),accent,Enum.Material.Metal)
+      detail("Peitoril superior frontal",Vector3.new(9.4,0.55,0.7),Vector3.new(x,y-3.25,-halfZ-1.55),trimColor,Enum.Material.Concrete)
+    end
+  end
+
+  -- Escadaria e pórtico diferenciam a entrada da massa principal.
+  detail("Degrau externo inferior",Vector3.new(18,0.7,3.2),Vector3.new(0,0.35,-halfZ-3.2),Color3.fromRGB(166,164,151),Enum.Material.Concrete)
+  detail("Degrau externo superior",Vector3.new(14,0.55,2.2),Vector3.new(0,0.85,-halfZ-2.2),Color3.fromRGB(190,187,171),Enum.Material.Concrete)
+  for _,side in {-1,1} do
+    detail("Pilar do acesso principal",Vector3.new(1.1,9,1.1),Vector3.new(side*6,4.5,-halfZ-2.4),accent,Enum.Material.Concrete)
+    detail("Arandela externa",Vector3.new(0.8,1.8,0.45),Vector3.new(side*(halfX-5),7,-halfZ-1.8),Color3.fromRGB(236,205,132),Enum.Material.Neon)
+  end
+
+  -- Silhuetas de cobertura específicas para que cada equipamento público seja reconhecível.
+  if definition.kind == "HOSPITAL" then
+    detail("Plataforma técnica hospitalar",Vector3.new(22,0.8,22),Vector3.new(halfX-15,size.Y+2.4,halfZ-15),Color3.fromRGB(83,100,101),Enum.Material.Concrete)
+    detail("Marca heliponto H",Vector3.new(5,0.18,1),Vector3.new(halfX-15,size.Y+2.95,halfZ-15),Color3.fromRGB(238,238,220),Enum.Material.Neon)
+  elseif definition.kind == "POLÍCIA" then
+    detail("Torre de comunicação",Vector3.new(1,15,1),Vector3.new(halfX-8,size.Y+7,halfZ-8),trimColor,Enum.Material.Metal)
+    detail("Antena transversal",Vector3.new(8,0.45,0.45),Vector3.new(halfX-8,size.Y+13,halfZ-8),accent,Enum.Material.Metal)
+  elseif definition.kind == "PREFEITARIA" then
+    detail("Frontão superior da prefeitura",Vector3.new(math.min(size.X-8,48),4,2),Vector3.new(0,size.Y+2,-halfZ-1.5),accent,Enum.Material.Concrete)
+  elseif definition.kind == "MORADIA" then
+    for floorIndex=1,floors do
+      local y=floorIndex*(size.Y/floors)-2
+      detail("Varanda frontal residencial",Vector3.new(size.X-16,0.65,4),Vector3.new(0,y,-halfZ-2.8),Color3.fromRGB(139,132,117),Enum.Material.Concrete)
+      detail("Guarda-corpo residencial",Vector3.new(size.X-18,1.5,0.25),Vector3.new(0,y+1,-halfZ-4.7),trimColor,Enum.Material.Metal)
+    end
+  elseif definition.kind == "SUPERMERCADO" then
+    detail("Platibanda de identidade do mercado",Vector3.new(size.X-4,4,1),Vector3.new(0,size.Y-3,-halfZ-1.8),accent,Enum.Material.Metal)
+  elseif definition.kind == "TRANSPORTE" then
+    detail("Relógio do terminal",Vector3.new(4,4,0.5),Vector3.new(halfX-8,20,-halfZ-1.8),Color3.fromRGB(231,225,204),Enum.Material.Neon)
+  end
+
   -- Equipamentos de cobertura e drenagem dão acabamento à silhueta.
   detail("Casa de máquinas",Vector3.new(9,3,7),Vector3.new(halfX-9,size.Y+2.7,halfZ-8),Color3.fromRGB(92,98,94),Enum.Material.Metal)
   detail("Duto de ventilação",Vector3.new(2,5,2),Vector3.new(-halfX+8,size.Y+3,halfZ-8),Color3.fromRGB(108,112,107),Enum.Material.Metal)
