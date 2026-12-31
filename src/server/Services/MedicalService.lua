@@ -177,7 +177,12 @@ function Service.Initialize()
   prompt.HoldDuration = 1; prompt.MaxActivationDistance = 12; prompt.Parent = hospital
   prompt.Triggered:Connect(function(player)
     local root = rootOf(player)
-    if root and (root.Position - hospital.Position).Magnitude <= 14 then player:SetAttribute("OutlandHospitalPrompt", true) end
+    if root and (root.Position - hospital.Position).Magnitude <= 14 then
+      player:SetAttribute("OutlandHospitalPrompt", true)
+      task.delay(1, function()
+        if player.Parent then player:SetAttribute("OutlandHospitalPrompt", false) end
+      end)
+    end
   end)
   Players.PlayerRemoving:Connect(function(player) busy[player.UserId] = nil; requestTimes[player.UserId] = nil end)
 end
