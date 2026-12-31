@@ -34,6 +34,13 @@ local function valid(value: any): boolean
     and typeof(value.job) == "string" and typeof(value.inventory) == "table"
     and typeof(value.ownedVehicles) == "table" and typeof(value.ownedProperties) == "table"
     and typeof(value.createdAt) == "number"
+    and typeof(value.lastSeen) == "number"
+    and (function()
+      for id, amount in value.inventory do
+        if typeof(id) ~= "string" or typeof(amount) ~= "number" or amount < 0 or amount % 1 ~= 0 then return false end
+      end
+      return true
+    end)()
     and (value.character == nil or (typeof(value.character) == "table" and typeof(value.character.id) == "string"
       and typeof(value.character.firstName) == "string" and typeof(value.character.lastName) == "string"
       and typeof(value.character.skinTone) == "number" and typeof(value.character.outfit) == "number"))
