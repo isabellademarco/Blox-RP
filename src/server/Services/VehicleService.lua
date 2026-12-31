@@ -208,7 +208,7 @@ local function action(player: Player, name: any, payload: any)
       local rentalPrice = 150
       if not isNear(player, Catalog.GaragePosition, 28) then message = "Aproxime-se da garagem para alugar um veículo."
       elseif activeVehicles[player.UserId] then message = "Guarde o veículo atual antes de alugar outro."
-      elseif profile.cash < rentalPrice then message = "Dinheiro insuficiente para a caução do aluguel (R$ 150)."
+      elseif profile.cash < rentalPrice then message = "Dinheiro insuficiente para pagar o aluguel (R$ 150)."
       else
         profile.cash -= rentalPrice
         success, message = createVehicle(player, "Hatchback", true)
@@ -280,6 +280,15 @@ function VehicleService.Initialize()
     garage.Color = Color3.fromRGB(64, 75, 72)
     garage.Material = Enum.Material.Concrete
     garage.Parent = world
+
+    local spawnPad = Instance.new("Part")
+    spawnPad.Name = "Plataforma de retirada de veículos"
+    spawnPad.Size = Vector3.new(18, 1, 18)
+    spawnPad.Position = Catalog.VehicleSpawnPosition + Vector3.new(0, 1, 0)
+    spawnPad.Anchored = true
+    spawnPad.Color = Color3.fromRGB(83, 91, 87)
+    spawnPad.Material = Enum.Material.Concrete
+    spawnPad.Parent = world
 
     local canopy = Instance.new("Part")
     canopy.Name = "Cobertura da garagem"
