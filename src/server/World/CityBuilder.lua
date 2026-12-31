@@ -468,7 +468,7 @@ local function buildTreesAndProps(parent: Instance)
       for _, z in {-3.6, 3.6} do
         local wheel = part("Pneu", Vector3.new(1.4, 1.4, 1.4), Vector3.new(side * 3.1, 0.9, z), Color3.fromRGB(24, 26, 27), Enum.Material.Rubber)
         wheel.Shape = Enum.PartType.Cylinder
-        wheel.CFrame = CFrame.new(wheel.Position) * CFrame.Angles(0, 0, math.rad(90))
+        wheel.CFrame = CFrame.new(wheel.Position)
       end
       part("Farol", Vector3.new(1.1, 0.5, 0.2), Vector3.new(side * 2.2, 1.9, -5.45), Color3.fromRGB(255, 239, 190), Enum.Material.Neon)
       part("Lanterna", Vector3.new(1.1, 0.5, 0.2), Vector3.new(side * 2.2, 1.9, 5.45), Color3.fromRGB(190, 45, 40), Enum.Material.Neon)
