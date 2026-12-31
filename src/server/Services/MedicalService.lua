@@ -131,7 +131,11 @@ local function invoke(player: Player, action: any, payload: any)
       local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
       if not humanoid then message = "Personagem indisponível."; return end
       local oldInjuries = profile.medicalInjuries or 0
+      local oldRecords = table.clone(profile.medicalRecords or {})
       profile.medicalInjuries = 0
+      profile.medicalRecords = profile.medicalRecords or {}
+      table.insert(profile.medicalRecords, 1, { kind = "Alta médica", detail = "Atendimento no Hospital Municipal", at = os.time() })
+      while #profile.medicalRecords > 30 do table.remove(profile.medicalRecords) end
       humanoid.Health = humanoid.MaxHealth
       if PlayerDataService.Save(player) then success, message = true, "Alta médica registrada."
       else profile.medicalInjuries = oldInjuries; profile.medicalRecords = oldRecords; message = "Não foi possível registrar o atendimento." end
