@@ -49,11 +49,26 @@ Jogo multiplayer de mundo aberto para Roblox, ambientado na cidade fictícia bra
 - Perfil inicial com dinheiro, banco, experiência, reputação, profissão, inventário, veículos e propriedades.
 - Carregamento e salvamento DataStore com `pcall`, tentativas limitadas e validação estrutural básica.
 
+## Fase 2 — primeira região de Nova Esperança
+
+A primeira região é gerada no servidor a partir de módulos Luau, sem depender de IDs de modelos externos:
+
+- Duas avenidas principais cruzadas, marcações viárias, faixas de pedestres, meios-fios e calçadas.
+- Dez edificações identificadas: mercado, hospital, delegacia, oficina, residencial, restaurante, galpão municipal, posto, prefeitura e terminal.
+- Praça da Esperança com caminhos, bancos, totem de identificação e ponto de spawn.
+- Um galpão com sinais visuais de deterioração e vegetação invasora.
+- Atmosfera, neblina leve, sombras e ciclo gradual de dia/noite.
+- Construção agrupada em `Workspace.OUTLAND_World`, com pastas separadas para vias, edifícios e pontos de interesse.
+
+Os edifícios atuais são blocos procedurais de prototipagem e estabelecem escala, circulação e localização dos serviços. Não representam ainda modelos arquitetônicos finais, interiores navegáveis, sistemas de atendimento ou estabelecimentos interativos.
+
 ## Validação
 
 | Verificação | Estado |
 |---|---|
 | Arquivos versionados no GitHub | Concluído |
+| Módulos de construção da cidade publicados | Concluído |
+| Integração do mundo ao bootstrap do servidor | Concluído |
 | `rojo build` | Não executado neste ambiente |
 | Execução no Roblox Studio | Pendente |
 | Teste multiplayer | Pendente |
