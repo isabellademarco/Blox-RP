@@ -61,16 +61,19 @@ local function snapshot(player: Player)
       })
     end
   end
+  local canInspect = profile.job == "Policia" or profile.job == "Medico" or profile.job == "Bombeiro" or profile.job == "AdministracaoPublica" or isAdmin(player)
   local reportList = {}
-  for id, report in reports do
-    if not report.resolved then
-      table.insert(reportList, { id = id, name = report.name, description = report.description, position = report.position })
+  if profile.job == "ServicosPublicos" or profile.job == "AdministracaoPublica" then
+    for id, report in reports do
+      if not report.resolved then
+        table.insert(reportList, { id = id, name = report.name, description = report.description, position = report.position })
+      end
     end
   end
   return {
     job = profile.job, jailUntil = profile.jailUntil or 0,
     medicalRecords = profile.medicalRecords or {},
-    records = profile.legalRecords or {}, nearby = nearby, reports = reportList,
+    records = profile.legalRecords or {}, nearby = if canInspect then nearby else {}, reports = reportList,
     policeAuthorized = profile.job == "Policia",
     adminAuthorized = isAdmin(player),
     publicAuthorized = profile.job == "ServicosPublicos" or profile.job == "AdministracaoPublica",
@@ -162,6 +165,8 @@ local function invoke(player: Player, action: any, payload: any)
     elseif action == "bail" then
       local untilTime = profile.jailUntil or 0
       if untilTime <= os.time() then message = "Você não está cumprindo uma detenção."; return end
+      local root = rootOf(player)
+      if not root or (root.Position - JAIL_POSITION).Magnitude > 45 then message = "A fiança deve ser paga na unidade de custódia."; return end
       local cost = 350
       if profile.cash + profile.bank < cost then message = "Saldo insuficiente para a fiança de R$ 350."; return end
       local oldCash, oldBank, oldUntil = profile.cash, profile.bank, profile.jailUntil
