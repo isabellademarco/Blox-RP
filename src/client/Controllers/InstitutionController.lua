@@ -110,11 +110,22 @@ function Controller.Initialize()
     for _, record in data.records do
       add(os.date("%d/%m %H:%M", record.at) .. "  •  " .. record.kind .. "  •  " .. record.detail, function() end)
     end
+    add("— HISTÓRICO MÉDICO —", function() end)
+    for _, record in data.medicalRecords do
+      add(os.date("%d/%m %H:%M", record.at) .. "  •  " .. record.kind .. "  •  " .. record.detail, function() end)
+    end
     task.defer(function() list.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 12) end)
   end
   open.Activated:Connect(function() panel.Visible = not panel.Visible; if panel.Visible then refresh() end end)
   local close = make("TextButton", panel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(32, 28), Text = "X", BackgroundColor3 = Color3.fromRGB(65, 53, 49), TextColor3 = Color3.new(1,1,1), Font = Enum.Font.GothamBold })
   close.Activated:Connect(function() panel.Visible = false end)
+  player:GetAttributeChangedSignal("OutlandHospitalPrompt"):Connect(function()
+    if player:GetAttribute("OutlandHospitalPrompt") == true then
+      player:SetAttribute("OutlandHospitalPrompt", false)
+      panel.Visible = true
+      refresh()
+    end
+  end)
   UserInputService.InputBegan:Connect(function(input, processed)
     if not processed and input.KeyCode == Enum.KeyCode.I then panel.Visible = not panel.Visible; if panel.Visible then refresh() end end
   end)
