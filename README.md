@@ -71,7 +71,8 @@ Os edifícios atuais são blocos procedurais de prototipagem e estabelecem escal
 | Arquivos versionados no GitHub | Concluído |
 | Módulos de construção da cidade publicados | Concluído |
 | Integração do mundo ao bootstrap do servidor | Concluído |
-| `rojo build` | Não executado neste ambiente |
+| Workflow automático de build Rojo | Configurado em `.github/workflows/rojo-build.yml`; execução ainda não confirmada |
+| `rojo build` | Não executado localmente neste ambiente |
 | Execução no Roblox Studio | Pendente |
 | Teste multiplayer | Pendente |
 | Persistência em ambiente publicado | Pendente |
